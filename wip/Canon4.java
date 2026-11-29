@@ -85,11 +85,12 @@ final class Canon4 {
         b.p("body", null, 0, 6, 0, 17, 11, 26, 0, 5.5f, 0, or).sw(0.02f, 0.08f, 0, 2);
         b.p("belly", "body", 0, 0, 0, 13, 3, 22, 0, 1, 0, pale);
         for (int i = 0; i < 8; i++) b.p("dot" + i, "body", ((i * 7) % 5 - 2) * 2.6f, 11.2f, -10 + i * 3, 2.6f, 0.4f, 2.6f, 0, 0, 0, dots);
-        b.p("neck", "body", 0, 9, -11, 6.4f, 22, 6.4f, 0, 11, 0, or).sw(0.04f, 0.08f, 0, 0);
-        b.p("neck2", "neck", 0, 21, -1.4f, 5.6f, 18, 5.6f, 0, 9, 0, or);
-        b.p("neckF", "neck", 0, 0, -3.3f, 4, 20, 0.6f, 0, 10, 0, pale);
-        b.p("collar", "neck", 0, 14, 0, 7.4f, 1.6f, 7.4f, 0, 0, 0, 0x3a2a22);
-        b.p("head", "neck2", 0, 18, -1, 10, 9, 11, 0, 4, -2, or).sw(0.04f, 0.1f, 0, 2);
+        b.p("neck", "body", 0, 9, -11, 6.4f, 9, 6.4f, 0, 4.5f, 0, or).sw(0.04f, 0.08f, 0, 0);
+        b.p("neck2", "neck", 0, 9, -1, 5.8f, 5.8f, 13, 0, 0, -6, or);
+        b.p("neck3", "neck2", 0, 0, -12, 5.2f, 16, 5.2f, 0, 8, 0, or);
+        b.p("neckF", "neck", 0, 0, -3.3f, 4, 8, 0.6f, 0, 4, 0, pale); b.p("neckF2", "neck3", 0, 0, -2.7f, 3.6f, 15, 0.6f, 0, 8, 0, pale);
+        b.p("collar", "neck3", 0, 11, 0, 6.6f, 1.6f, 6.6f, 0, 0, 0, 0x3a2a22);
+        b.p("head", "neck3", 0, 16, -1, 10, 9, 11, 0, 4, -2, or).sw(0.04f, 0.1f, 0, 2);
         b.p("snout", "head", 0, 1.4f, -7.4f, 7, 4.6f, 3.6f, 0, 0, 0, or);
         b.p("snoutP", "head", 0, 0.4f, -7.4f, 6, 1.6f, 3.4f, 0, 0, 0, pale);
         b.pr("eyeW#", "head", 3.6f, 5, -7.4f, 3, 2.4f, 0.5f, 0, 0, 0, 0xf4ecd0);
@@ -205,7 +206,7 @@ final class Canon4 {
             String s = "seg" + i, par = i == 0 ? null : "seg" + (i - 1);
             float sz = 12.4f - i * 0.5f;
             b.p(s, par, 0, i == 0 ? 7 : 0, i == 0 ? 0 : 7.4f, sz, sz * 0.9f, 8, 0, 5, 0, sg[i % 4]).sw(0.07f, 0.14f, i * 0.8f, 1);
-            b.p("puffA" + i, s, 0, 9.4f, 0, sz * 0.8f, 2.6f, 6.6f, 0, 0, 0, sg[(i + 1) % 4]);
+            Canon5.ball(b, "puffA" + i, s, 0, 5, 0, sz * 0.62f, sg[(i + 1) % 4]);
             b.pr("puffS" + i + "#", s, sz / 2 + 0.6f, 5, 0, 2.2f, sz * 0.5f, 6, 0, 0, 0, sg[(i + 2) % 4]);
             b.pr("limb" + i + "#", s, sz / 2 - 1, 1.6f, 0, 1.6f, 6, 1.6f, 0, -3, 0, sg[(i + 1) % 4]);
             b.pr("shoe" + i + "#", "limb" + i + "#", 0, -6, -1, 1.8f, 1.4f, 4.4f, 0, 0, -0.7f, 0x8a3ad0);
