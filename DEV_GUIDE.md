@@ -21,3 +21,13 @@ All `PoppyMob`s attack players and every non-Poppy living mob; every vanilla/mod
 
 ## Balance guide
 Small toy: hp 20-40 dmg 3-5; mid: hp 60-120 dmg 6-9; boss: hp 300-1000 dmg 10-16 `.boss()`. `.spawn(weight)` for natural overworld spawn (1-3 rare; 0 = eggs/summon only).
+
+## Canon pipeline (models, faces, animation) – added later
+- `creature/Batch*.java` hold the original data; `Creatures.add` runs `Canon.apply(def)` on every creature. `Canon*.java` then **replace the part tree** (per id, builders in Canon/Canon2/Canon4/Canon5/Canon6/BatchH), apply `SIZE` target heights, idle sway (`alive`), detail pass (`detail`: shading bands, fur tufts, digits; flagged `detail` = skipped >22 blocks away), materials (`materials`), attack sets (`Canon3.SETS`) and choreography (`Canon7`).
+- Parts: `mat` (0 plain,1 fur,2 cloth,3 plastic,4 metal,5 shaggy fur,6 yarn → `textures/entity/mat_*.png`), `decal` (alpha PNG on the box's front face, `textures/entity/decal/NAME.png`; `NAME_blink/_hurt/_open` variants swap automatically, see `PoppyRenderer.BLINK/HURT/STATES`), `rx/ry/rz` (rest rotation), `scl` (static scale), `glow`.
+- Add a face: build a thin plate part named `decalFace` in front of the head box and call `d.decal("name")`; draw `name.png` (+ `_blink`, `_hurt`).
+
+## Dev tools
+- `tools/shot.sh out.png "id,id" [yaw] [gap] [dist]` launches the client under Xvfb, lines creatures up and saves a screenshot (needs `run/world` copied to `run/saves/shot`; see script). Extra JVM flags via `JAVA_TOOL_OPTIONS`: `-Dpoppy.atk=INDEX:OFFSET` (freeze mid-attack), `-Dpoppy.blink=1`, `-Dpoppy.hurt=1`, `-Dpoppy.pitch`.
+- `POPPY_DUMP=dir` (env, during `runGameTestServer`) dumps part trees/poses as JSON; `POPPY_AUDIT=1` lists animation targets that don't exist on the new rig.
+- Built jar: `./gradlew build` → `build/libs/`; a copy is kept in `dist/`.
