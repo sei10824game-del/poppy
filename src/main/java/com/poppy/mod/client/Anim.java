@@ -23,7 +23,7 @@ public final class Anim {
         for (CreatureDef.Part n : d.parts) {
             if (n.walkAmp == 0 && n.swayAmp == 0 && (n.name.equals("armL") || n.name.equals("armR"))) p.g(n.name)[0] += Mth.cos(ls * 0.6662f + (n.name.equals("armL") ? P : 0)) * 0.55f * lsa;
         }
-        if (((e.tickCount + e.getId() * 13) % 90 < 4 || System.getProperty("poppy.blink") != null) && e.getHealth() > 0)
+        if (((e.tickCount + e.getId() * 13) % 90 < 4 || e.hurtTime > 0 || System.getProperty("poppy.hurt") != null || System.getProperty("poppy.blink") != null) && e.getHealth() > 0)
             for (CreatureDef.Part n : d.parts) if (n.name.matches("^(eye[WRBLR]?|iris|pupil|glint)[LR]?$")) p.g(n.name)[7] *= 0.12f;
         if (p.has("body")) {
             float[] b = p.g("body");
