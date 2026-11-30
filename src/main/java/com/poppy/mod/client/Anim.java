@@ -16,18 +16,18 @@ public final class Anim {
             float[] a = p.g(n.name);
             a[0] += n.rx; a[1] += n.ry; a[2] += n.rz;
             if (n.scl != 0) { a[6] *= n.scl; a[7] *= n.scl; a[8] *= n.scl; }
-            if (n.walkAmp != 0) a[0] += Mth.cos(ls * 0.6662f + n.walkPhase) * n.walkAmp * lsa;
+            if (n.walkAmp != 0) a[0] += Mth.cos(ls * 0.6662f * d.gaitSpeed + n.walkPhase) * n.walkAmp * d.gaitAmp * lsa;
             if (n.swayAmp != 0) a[n.swayAxis] += Mth.sin(age * n.swaySpeed + n.swayPhase) * n.swayAmp;
         }
         // locomotion polish: arms counter-swing the legs, body bobs per step and leans into the run, subtle breathing, flinch when hurt
         for (CreatureDef.Part n : d.parts) {
-            if (n.walkAmp == 0 && n.swayAmp == 0 && (n.name.equals("armL") || n.name.equals("armR"))) p.g(n.name)[0] += Mth.cos(ls * 0.6662f + (n.name.equals("armL") ? P : 0)) * 0.55f * lsa;
+            if (n.walkAmp == 0 && n.swayAmp == 0 && (n.name.equals("armL") || n.name.equals("armR"))) p.g(n.name)[0] += Mth.cos(ls * 0.6662f * d.gaitSpeed + (n.name.equals("armL") ? P : 0)) * 0.55f * d.gaitAmp * lsa;
         }
         if (((e.tickCount + e.getId() * 13) % 90 < 4 || e.hurtTime > 0 || System.getProperty("poppy.hurt") != null || System.getProperty("poppy.blink") != null) && e.getHealth() > 0)
             for (CreatureDef.Part n : d.parts) if (n.name.matches("^(eye[WRBLR]?|iris|pupil|glint)[LR]?$")) p.g(n.name)[7] *= 0.12f;
         if (p.has("body")) {
             float[] b = p.g("body");
-            b[4] += Math.abs(Mth.sin(ls * 0.6662f)) * lsa * 1.4f; b[0] -= Math.min(lsa, 1f) * 0.07f; b[7] += Mth.sin(age * 0.09f) * 0.012f;
+            b[4] += Math.abs(Mth.sin(ls * 0.6662f * d.gaitSpeed)) * lsa * 1.4f; b[0] -= Math.min(lsa, 1f) * 0.07f; b[7] += Mth.sin(age * 0.09f) * 0.012f;
             if (e.hurtTime > 0) { b[0] += e.hurtTime * 0.025f; if (p.has("head")) p.g("head")[0] += e.hurtTime * 0.03f; }
         }
         if (p.has("head")) { float[] h = p.g("head"); h[1] += -headYaw * Mth.DEG_TO_RAD; h[0] += -headPitch * Mth.DEG_TO_RAD; }

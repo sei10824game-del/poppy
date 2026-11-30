@@ -42,7 +42,9 @@ public class PoppyRenderer extends EntityRenderer<PoppyMob> {
         ps.pushPose();
         shadowRadius = d.w * 0.6f;
         ps.mulPose(Axis.YP.rotationDegrees(180f - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot)));
-        if (e.deathTime > 0) { float f = Math.min(Mth.sqrt((e.deathTime + pt - 1f) / 20f * 1.6f), 1f); ps.translate(0, d.h * 0.1f * f, 0); ps.mulPose(Axis.ZP.rotationDegrees(f * 90f)); }
+        if (e.deathTime > 0) { float f = Math.min(Mth.sqrt((e.deathTime + pt - 1f) / 20f * 1.6f), 1f); if (d.h >= 3.2f) ps.mulPose(Axis.XP.rotationDegrees(-f * 90f)); else { ps.translate(0, d.h * 0.1f * f, 0); ps.mulPose(Axis.ZP.rotationDegrees(f * 90f)); } }
+        float born = (e.tickCount + pt) / 14f;
+        if (born < 1f && e.deathTime == 0) { float u = born - 1f; float k = 1f + 2.7f * u * u * u + 1.7f * u * u; ps.scale(k, k, k); }
         ps.scale(d.scale / 16f, d.scale / 16f, d.scale / 16f);
         float ls = e.walkAnimation.position(pt), lsa = e.walkAnimation.speed(pt);
         float age = e.tickCount + pt;

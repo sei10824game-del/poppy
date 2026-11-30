@@ -76,6 +76,23 @@ public class PoppyMob extends Monster {
         if (def.h >= 2.5f) playSound(net.minecraft.sounds.SoundEvents.WOOL_STEP, 0.6f, 0.6f);
     }
 
+    // Drops: stuffing-themed loot (wool nearest the egg colour, string, nuggets); bosses add rarer items.
+    private static final int[] WOOL_RGB = {0xf9fffe, 0xf9801d, 0xc74ebd, 0x3ab3da, 0xfed83d, 0x80c71f, 0xf38baa, 0x474f52, 0x9d9d97, 0x169c9c, 0x8932b8, 0x3c44aa, 0x835432, 0x5e7c16, 0xb02e26, 0x1d1d21};
+    private static final net.minecraft.world.item.Item[] WOOLS = {net.minecraft.world.item.Items.WHITE_WOOL, net.minecraft.world.item.Items.ORANGE_WOOL, net.minecraft.world.item.Items.MAGENTA_WOOL, net.minecraft.world.item.Items.LIGHT_BLUE_WOOL,
+        net.minecraft.world.item.Items.YELLOW_WOOL, net.minecraft.world.item.Items.LIME_WOOL, net.minecraft.world.item.Items.PINK_WOOL, net.minecraft.world.item.Items.GRAY_WOOL, net.minecraft.world.item.Items.LIGHT_GRAY_WOOL, net.minecraft.world.item.Items.CYAN_WOOL,
+        net.minecraft.world.item.Items.PURPLE_WOOL, net.minecraft.world.item.Items.BLUE_WOOL, net.minecraft.world.item.Items.BROWN_WOOL, net.minecraft.world.item.Items.GREEN_WOOL, net.minecraft.world.item.Items.RED_WOOL, net.minecraft.world.item.Items.BLACK_WOOL};
+    @Override protected void dropCustomDeathLoot(DamageSource src, int looting, boolean hit) {
+        super.dropCustomDeathLoot(src, looting, hit);
+        if (!hit) return;
+        var r = getRandom(); int best = 0; long bd = Long.MAX_VALUE;
+        for (int i = 0; i < 16; i++) { int c = WOOL_RGB[i]; long dr = ((c >> 16) & 255) - ((def.eggA >> 16) & 255), dg = ((c >> 8) & 255) - ((def.eggA >> 8) & 255), db = (c & 255) - (def.eggA & 255); long dd = dr * dr + dg * dg + db * db; if (dd < bd) { bd = dd; best = i; } }
+        spawnAtLocation(new net.minecraft.world.item.ItemStack(WOOLS[best], r.nextInt(2 + looting + (def.h >= 2f ? 2 : 0))));
+        if (r.nextInt(3) == 0) spawnAtLocation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STRING, 1 + r.nextInt(2)));
+        if (def.h >= 2f && r.nextInt(4) == 0) spawnAtLocation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_NUGGET, 1 + r.nextInt(4)));
+        if (getType().toString().contains("nightmare") && r.nextInt(4) == 0) spawnAtLocation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.REDSTONE, 1 + r.nextInt(3)));
+        if (def.boss) { spawnAtLocation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 1 + r.nextInt(3 + looting))); if (r.nextInt(3) == 0) spawnAtLocation(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SCRAP)); }
+    }
+
     public int atk() { return entityData.get(ATK); }
     public int atkTick() { return entityData.get(ATK_T); }
     public boolean attacking() { return atk() >= 0; }

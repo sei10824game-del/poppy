@@ -119,6 +119,7 @@ final class Canon4 {
         b.p("jaw", "head", 0, 7, -6.1f, 12f, 10.5f, 0.8f, 0, -3.4f, 0, nm ? 0x14020a : 0x2a0a10);
         b.p("tongue", "jaw", 0, -6, -0.3f, 6, 1.4f, 0.5f, 0, 0, 0, 0xe0506a);
         b.p("decalFace", "head", 0, 7, -6.45f, 13, 14, 0.05f, 0, 0, 0, WHT); d.decal("boxy");
+        b.p("decalBody", "body", 0, 7, -7.75f, 14, 14, 0.05f, 0, 0, 0, WHT); d.decal("boxy_body");
         if (nm) { b.p("decalGrime", "head", 0, 7, -6.5f, 13, 14, 0.05f, 0, 0, 0, WHT); d.decal("grime_boxy"); }
         for (int i = 0; i < 6; i++) { b.p("tU" + i, "head", -4.4f + i * 1.76f, 6.8f, -6.4f, 1.2f, 3.2f, 0.5f, 0, -1.6f, 0, 0xf4e4b0); b.p("tD" + i, "jaw", -4.2f + i * 1.7f, -5.4f, -0.3f, 1.2f, 3f, 0.5f, 0, 1.5f, 0, 0xf4e4b0); }
         b.pr("eye#", "head", 3.4f, 11, -6.2f, 2.4f, 2.4f, 0.5f, 0, 0, 0, nm ? 0xff2020 : 0xfff0a0).g();
@@ -188,6 +189,7 @@ final class Canon4 {
         b.p("head", "neck", 0, 8, 0, 13, 13, 11, 0, 6.5f, 0, lb).sw(0.05f, 0.1f, 0, 2);
         b.p("mouth", "head", 0, 1.4f, -5.6f, 9.6f, 6.4f, 0.6f, 0, 0, 0, 0x061018);
         b.p("decalFace", "head", 0, 6.5f, -5.95f, 13, 13, 0.05f, 0, 0, 0, WHT); d.decal("doey");
+        b.p("decalBody", "body", 0, 9.5f, -7.1f, 18, 19, 0.05f, 0, 0, 0, WHT); d.decal("doey_body");
         b.p("jaw", "head", 0, 3.6f, -5.7f, 8, 3.4f, 0.5f, 0, 0, 0, 0x061018);
         b.pr("eye#", "head", 3.2f, 10, -5.6f, 2, 2.4f, 0.5f, 0, 0, 0, 0x061018);
         b.p("bowlerBrim", "head", 0, 13, 0, 8, 0.8f, 8, 0, 0, 0, hat); b.p("bowler", "head", 0, 13.2f, 0, 5, 3, 5, 0, 1.5f, 0, hat);
@@ -246,6 +248,7 @@ final class Canon4 {
         b.p("jaw", "head", 0, 1.6f, -5.2f, 7, 3.4f, 0.6f, 0, 0, 0, 0x2a0a10);
         b.pr("buck#", "head", 0.9f, 3.2f, -5.5f, 1.6f, 3, 0.5f, 0, 0, 0, WHT);
         b.p("decalFace", "head", 0, 5.5f, -5.6f, 13, 11, 0.05f, 0, 0, 0, WHT); d.decal(nm ? "bunzo_nm" : "bunzo");
+        b.p("decalBody", "body", 0, 5.5f, -4.2f, 10, 11, 0.05f, 0, 0, 0, WHT); d.decal("bunzo_body");
         if (nm) { b.p("decalGrime", "head", 0, 5.5f, -5.66f, 13, 11, 0.05f, 0, 0, 0, WHT); d.decal("grime_bunzo"); }
         b.p("hat", "head", 0, 11, 0, 6.6f, 4, 6.6f, 0, 2, 0, gr); b.p("hatTop", "hat", 0, 4, 0, 3.4f, 4, 3.4f, 0, 2, 0, gr); b.p("pom", "hatTop", 0, 4, 0, 1.8f, 1.8f, 1.8f, 0, 0.6f, 0, gold);
         b.pr("arm#", "body", 6, 9, 0, 2.2f, 12, 2.2f, 0, -5.5f, 0, ye);

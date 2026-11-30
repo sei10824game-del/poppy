@@ -70,9 +70,32 @@ final class Canon {
         for (int i = 0; i < t.length; i += 2) SIZE.put((String) t[i], (Float) t[i + 1]);
     }
 
+    /** HP/damage by size tier, nightmare x1.4/x1.25, minis lighter; named bosses override. */
+    static final Map<String, double[]> BOSS = Map.of("the_prototype", new double[]{1200, 16}, "nightmare_prototype", new double[]{1000, 15}, "mama_long_legs", new double[]{800, 14},
+        "mommy_long_legs", new double[]{500, 12}, "nightmare_mommy", new double[]{650, 13}, "giant_bron", new double[]{420, 12}, "giant_kissy", new double[]{380, 11}, "pianosaurus", new double[]{300, 11}, "huggy_wuggy", new double[]{260, 10}, "catnap", new double[]{280, 10});
+    static void balance(CreatureDef d) {
+        double h = d.h; boolean nm = d.id.startsWith("nightmare_"), mini = d.id.startsWith("mini_");
+        double hp = Math.max(12, 18 * Math.pow(h, 1.5)), dmg = Math.min(16, 2.2 + 1.2 * h);
+        if (nm) { hp *= 1.4; dmg *= 1.25; } if (mini) { hp *= 0.7; dmg *= 0.8; }
+        double[] b = BOSS.get(d.id);
+        if (b != null) { hp = b[0]; dmg = b[1]; }
+        d.hp(Math.round(hp)).dmg(Math.round(dmg * 2) / 2.0);
+        if (d.id.equals("the_prototype") || d.id.equals("nightmare_prototype") || d.id.equals("mama_long_legs") || d.id.equals("mommy_long_legs")) d.boss();
+        // gait character
+        switch (d.id) {
+            case "huggy_wuggy", "kissy_missy", "nightmare_huggy", "nightmare_kissy_missy", "giant_kissy" -> { d.gaitSpeed = 0.7f; d.gaitAmp = 1.35f; }
+            case "mommy_long_legs", "mama_long_legs", "nightmare_mommy", "daddy_long_legs", "mini_mommy" -> { d.gaitSpeed = 1.25f; d.gaitAmp = 1.3f; }
+            case "the_prototype", "nightmare_prototype", "mini_prototype" -> { d.gaitSpeed = 1.5f; d.gaitAmp = 0.8f; }
+            case "catnap", "nightmare_catnap" -> { d.gaitSpeed = 0.8f; d.gaitAmp = 1.2f; }
+            case "bron", "giant_bron", "pianosaurus" -> { d.gaitSpeed = 0.65f; d.gaitAmp = 1.2f; }
+            default -> { }
+        }
+    }
+
     static void apply(CreatureDef d) {
         Float hs = SIZE.get(d.id);
         if (hs != null) { float r = hs / d.h; d.size(Math.max(0.45f, d.w * r), hs); }
+        balance(d);
         Consumer<CreatureDef> f = Canon6.MAP.getOrDefault(d.id, Canon5.MAP.getOrDefault(d.id, Canon4.MAP.getOrDefault(d.id, MAP.getOrDefault(d.id, MAP2.getOrDefault(d.id, Canon2.MAP.get(d.id))))));
         if (f == null) { alive(d); detail(d); materials(d); Canon3.apply(d); dump(d); return; }
         d.parts.clear();

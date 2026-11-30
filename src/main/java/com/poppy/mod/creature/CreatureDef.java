@@ -36,6 +36,8 @@ public final class CreatureDef {
     public double hp = 40, dmg = 5, speed = 0.3, kbRes = 0.3, armor = 0;
     public int eggA = 0xffffff, eggB = 0x000000, spawnWeight = 0;
     public boolean boss, fireImmune, noGravityFly;
+    /** Walk-cycle character: stride speed and swing multipliers. */
+    public float gaitSpeed = 1f, gaitAmp = 1f;
     public final List<Part> parts = new ArrayList<>();
     public final List<AttackSpec> attacks = new ArrayList<>();
 

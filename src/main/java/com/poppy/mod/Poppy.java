@@ -61,7 +61,7 @@ public class Poppy {
 
     static void attrs(EntityAttributeCreationEvent e) { for (CreatureDef d : Creatures.ALL) e.put(TYPES.get(d.id).get(), PoppyMob.attrs(d).build()); }
     static void placements(SpawnPlacementRegisterEvent e) {
-        for (CreatureDef d : Creatures.ALL) e.register(TYPES.get(d.id).get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (t, lv, r, pos, rnd) -> PoppyMob.checkMonsterSpawnRules(t, lv, r, pos, rnd), SpawnPlacementRegisterEvent.Operation.REPLACE);
+        for (CreatureDef d : Creatures.ALL) e.register(TYPES.get(d.id).get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (t, lv, r, pos, rnd) -> PoppyMob.checkMonsterSpawnRules(t, lv, r, pos, rnd) && (!d.id.startsWith("nightmare_") || !lv.getLevel().isDay()), SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
     /** Every non-Poppy mob fights (or flees from) Poppy creatures. */
