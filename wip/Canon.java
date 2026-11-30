@@ -154,9 +154,14 @@ final class Canon {
             if (q.swayAmp != 0) continue;
             String n = q.name; float ph = (i * 1.7f) % 6.28f;
             boolean L = n.endsWith("L"), R = n.endsWith("R");
+            // limbs hang loose: forearms, shins, hands, feet and legs drift gently and out of phase (idle weight shift)
+            if (n.matches("^(fore|hand|arm\\d?|limb\\d|claw\\d?)[LR]?\\d*$") && !n.equals("armL") && !n.equals("armR") || n.matches("^(shin\\d?|leg[A-Z]?|legB[LR]?|foot|paw)[LR]\\d?$") || n.matches("^(fore|forearm|shin|hand|elbow|knee|pawB)[LR]$")) {
+                boolean leg = n.startsWith("shin") || n.startsWith("leg") || n.startsWith("foot") || n.startsWith("paw") || n.startsWith("knee");
+                q.swayAmp = leg ? 0.05f : 0.13f; q.swayAxis = leg ? 2 : (n.startsWith("fore") ? 0 : 2); q.swaySpeed = leg ? 0.07f : 0.11f; q.swayPhase = ph + (R ? PI : 0); continue;
+            }
             if (n.equals("body")) q.swayAmp = 0.03f;
             else if (n.equals("head")) { q.swayAmp = 0.05f; q.swayAxis = 2; ph = 1.1f; }
-            else if (n.startsWith("arm") && !n.contains("2")) { q.swayAmp = 0.06f; q.swayAxis = 2; ph = R ? PI : 0; }
+            else if (n.startsWith("arm") && !n.contains("2")) { q.swayAmp = 0.1f; q.swayAxis = 2; ph = R ? PI : 0; }
             else if (n.startsWith("tail") || n.startsWith("ponytail") || n.startsWith("braid")) { q.swayAmp = 0.16f; q.swayAxis = 1; q.swaySpeed = 0.12f; q.swayPhase = ph; continue; }
             else if (n.startsWith("ear") || n.startsWith("wing") || n.startsWith("anten") || n.startsWith("hair") || n.startsWith("mane") || n.startsWith("crown") || n.startsWith("tongue") || n.startsWith("fringe")) { q.swayAmp = 0.1f; q.swayAxis = 2; q.swaySpeed = 0.2f; q.swayPhase = ph; continue; }
             else continue;
@@ -254,6 +259,7 @@ final class Canon {
         String dir = System.getenv("POPPY_DUMP");
         if (dir == null) return;
         dumpPoses(d, dir);
+        if (System.getenv("POPPY_STIFF") != null) for (var q : d.parts) if (q.name.matches("^(arm|leg|fore|shin|hand|foot|paw|limb|wing|tail|ear)[A-Za-z0-9]*[LR]?\\d*$") && q.swayAmp == 0 && q.walkAmp == 0) System.out.println("STIFF " + d.id + " " + q.name);
         StringBuilder sb = new StringBuilder("[");
         for (var q : d.parts) sb.append(String.format(java.util.Locale.ROOT, "%s[\"%s\",%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%d,%d],", sb.length() > 1 ? "" : "", q.name, q.parent == null ? "null" : "\"" + q.parent + "\"", q.px, q.py, q.pz, q.w, q.h, q.d, q.cx, q.cy, q.cz, q.color, q.glow ? 1 : 0));
         sb.append("[]]");
