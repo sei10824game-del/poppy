@@ -20,6 +20,9 @@ public class DevShot {
             String[] a = System.getProperty("poppy.atk").split(":");
             if (q.tickCount == 130 - Integer.parseInt(a[1])) for (PoppyMob m : mobs) if (m.def.attacks.size() > Integer.parseInt(a[0])) m.startAttack(Integer.parseInt(a[0]));
         }
+        if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer q2 && spawned && System.getProperty("poppy.kill") != null && q2.tickCount == 130 - Integer.parseInt(System.getProperty("poppy.kill"))) {
+            for (PoppyMob m : mobs) m.kill();
+        }
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || spawned || p.tickCount < 40) return;
         spawned = true;
         var lv = p.serverLevel();
