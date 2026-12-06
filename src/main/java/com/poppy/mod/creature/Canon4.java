@@ -79,10 +79,10 @@ final class Canon4 {
     static void bron(CreatureDef d) {
         int or = 0xee6a3a, pale = 0xf4b858, teal = 0x4ab8a8, dots = 0x3ac0a8;
         B b = plush(d, 42);
-        b.pr("leg#", null, 6, 6, -7, 5.4f, 6, 5.4f, 0, -3, 0, or, 0.7f);
-        b.pr("legB#", null, 6, 6, 8, 5.4f, 6, 5.4f, 0, -3, 0, or, 0.7f);
+        b.pr("leg#", null, 8, 2.6f, -8, 6.4f, 2.6f, 6.4f, 0, -1.3f, 0, or, 0.7f);
+        b.pr("legB#", null, 8, 2.6f, 9, 6.4f, 2.6f, 6.4f, 0, -1.3f, 0, or, 0.7f);
         for (int i = 0; i < 3; i++) { b.pr("toe" + i + "#", "leg#", -1.6f + i * 1.6f, -6, -3, 1.6f, 1.6f, 2, 0, 0, 0, teal); b.pr("toeB" + i + "#", "legB#", -1.6f + i * 1.6f, -6, -3, 1.6f, 1.6f, 2, 0, 0, 0, teal); }
-        b.p("body", null, 0, 6, 0, 17, 11, 26, 0, 5.5f, 0, or).sw(0.02f, 0.08f, 0, 2);
+        b.p("body", null, 0, 2.6f, 0, 17, 11, 26, 0, 5.5f, 0, or).sw(0.02f, 0.08f, 0, 2);
         b.p("belly", "body", 0, 0, 0, 13, 3, 22, 0, 1, 0, pale);
         for (int i = 0; i < 8; i++) b.p("dot" + i, "body", ((i * 7) % 5 - 2) * 2.6f, 11.2f, -10 + i * 3, 2.6f, 0.4f, 2.6f, 0, 0, 0, dots);
         b.p("neck", "body", 0, 9, -11, 6.4f, 9, 6.4f, 0, 4.5f, 0, or).sw(0.04f, 0.08f, 0, 0);
