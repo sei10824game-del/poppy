@@ -52,7 +52,7 @@ public class PoppyRenderer extends EntityRenderer<PoppyMob> {
         Pose pose = Anim.compute(e, pt, ls, lsa, age, Mth.clamp(hy, -75, 75), Mth.lerp(pt, e.xRotO, e.getXRot()));
         int ov = LivingEntityRenderer.getOverlayCoords(e, 0f);
         Map<String, List<CreatureDef.Part>> tree = kids.computeIfAbsent(d, x -> { Map<String, List<CreatureDef.Part>> m = new HashMap<>(); for (var p : x.parts) m.computeIfAbsent(p.parent == null ? "" : p.parent, k -> new java.util.ArrayList<>()).add(p); return m; });
-        blink = ((e.tickCount + e.getId() * 13) % 90 < 4 || System.getProperty("poppy.blink") != null) && e.getHealth() > 0;
+        blink = ((!Anim.STILL && (e.tickCount + e.getId() * 13) % 90 < 4) || System.getProperty("poppy.blink") != null) && e.getHealth() > 0;
         hurt = (e.hurtTime > 0 || System.getProperty("poppy.hurt") != null) && e.getHealth() > 0; open = e.attacking();
         far = e.distanceToSqr(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 22 * 22;
         draw("", tree, pose, ps, buf, light, ov);

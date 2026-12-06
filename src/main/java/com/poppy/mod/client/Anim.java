@@ -8,9 +8,12 @@ import net.minecraft.util.Mth;
 /** Pose generation: locomotion/idle from the def, then the active attack's choreography on top. */
 public final class Anim {
     static final float P = (float) Math.PI;
+    /** QA mode (-Dpoppy.still): freeze idle time so screenshots are reproducible. */
+    static final boolean STILL = System.getProperty("poppy.still") != null;
 
     public static Pose compute(PoppyMob e, float pt, float ls, float lsa, float age, float headYaw, float headPitch) {
         Pose p = new Pose();
+        if (STILL) age = 0;
         CreatureDef d = e.def;
         for (CreatureDef.Part n : d.parts) {
             float[] a = p.g(n.name);
@@ -23,7 +26,7 @@ public final class Anim {
         for (CreatureDef.Part n : d.parts) {
             if (n.walkAmp == 0 && n.swayAmp == 0 && (n.name.equals("armL") || n.name.equals("armR"))) p.g(n.name)[0] += Mth.cos(ls * 0.6662f * d.gaitSpeed + (n.name.equals("armL") ? P : 0)) * 0.55f * d.gaitAmp * lsa;
         }
-        if (((e.tickCount + e.getId() * 13) % 90 < 4 || e.hurtTime > 0 || System.getProperty("poppy.hurt") != null || System.getProperty("poppy.blink") != null) && e.getHealth() > 0)
+        if (((!Anim.STILL && (e.tickCount + e.getId() * 13) % 90 < 4) || e.hurtTime > 0 || System.getProperty("poppy.hurt") != null || System.getProperty("poppy.blink") != null) && e.getHealth() > 0)
             for (CreatureDef.Part n : d.parts) if (n.name.matches("^(eye[WRBLR]?|iris|pupil|glint)[LR]?$")) p.g(n.name)[7] *= 0.12f;
         if (p.has("body")) {
             float[] b = p.g("body");
