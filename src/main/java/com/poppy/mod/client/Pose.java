@@ -8,6 +8,8 @@ import java.util.Map;
 public final class Pose {
     public static final float[] Z = {0, 0, 0}, O = {0, 0, 0};
     public final Map<String, float[]> m = new HashMap<>();
+    /** Whole-model height offset (px) that keeps the supporting foot on the floor. */
+    public float rootY;
 
     public float[] g(String n) { return m.computeIfAbsent(n, k -> new float[]{0, 0, 0, 0, 0, 0, 1, 1, 1}); }
     public boolean has(String n) { return m.containsKey(n); }
@@ -23,8 +25,12 @@ public final class Pose {
 
     private void key(String n, int o, float[] A, float[] B, float w, float s, float r) {
         float[] a = g(n);
-        float f = r > 0 ? 1 - ease(r) : ease(w), sk = ease(s);
+        float f = r > 0 ? 1 - ease(r) : wind(w), sk = strike(s);
         for (int i = 0; i < 3; i++) { float tgt = Mth.lerp(sk, A[i], B[i]); a[o + i] = Mth.lerp(f, a[o + i], tgt); }
     }
+    /** Anticipation: gets into the windup pose early, then keeps creeping into it. */
+    static float wind(float x) { x = 1 - Mth.clamp(x, 0, 1); return 1 - x * x * (0.75f + 0.25f * x); }
+    /** Strike: snaps past the target pose and settles back onto it. */
+    static float strike(float x) { x = Mth.clamp(x, 0, 1) - 1; return 1 + 2.5f * x * x * x + 1.5f * x * x; }
     public static float ease(float x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 }

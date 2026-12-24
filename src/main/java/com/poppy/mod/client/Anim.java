@@ -11,39 +11,95 @@ public final class Anim {
     /** QA mode (-Dpoppy.still): freeze idle time so screenshots are reproducible. */
     static final boolean STILL = System.getProperty("poppy.still") != null;
 
-    public static Pose compute(PoppyMob e, float pt, float ls, float lsa, float age, float headYaw, float headPitch) {
+    /** Ticks a creature takes to buckle, topple and settle (see PoppyMob.tickDeath). */
+    public static final int DEATH = 34;
+
+    static Pose compute(PoppyMob e, Rig rig, Motion mo, float pt, float age, float headYaw, float headPitch) {
         Pose p = new Pose();
         if (STILL) age = 0;
         CreatureDef d = e.def;
+        float amp = STILL && Motion.FAKE == 0 ? 0 : Motion.at(mo.amp, pt), run = Motion.at(mo.run, pt), chase = Motion.at(mo.chase, pt), ph = Motion.at(mo.phase, pt), air = Motion.at(mo.air, pt);
+        float gait = amp * d.gaitAmp, move = Math.min(1, amp * 3), dead = e.deathTime > 0 ? Mth.clamp((e.deathTime + pt - 1) / DEATH, 0, 1) : 0, calm = 1 - 0.7f * move;
         for (CreatureDef.Part n : d.parts) {
             float[] a = p.g(n.name);
             a[0] += n.rx; a[1] += n.ry; a[2] += n.rz;
             if (n.scl != 0) { a[6] *= n.scl; a[7] *= n.scl; a[8] *= n.scl; }
-            if (n.walkAmp != 0) a[0] += Mth.cos(ls * 0.6662f * d.gaitSpeed + n.walkPhase) * n.walkAmp * d.gaitAmp * lsa;
-            if (n.swayAmp != 0) a[n.swayAxis] += Mth.sin(age * n.swaySpeed + n.swayPhase) * n.swayAmp;
+            if (n.swayAmp != 0 && dead == 0) a[n.swayAxis] += Mth.sin(age * n.swaySpeed + n.swayPhase) * n.swayAmp * (n.name.startsWith("leg") || n.name.startsWith("shin") ? 0.4f * (1 - move) : calm);
         }
-        // locomotion polish: arms counter-swing the legs, body bobs per step and leans into the run, subtle breathing, flinch when hurt
-        for (CreatureDef.Part n : d.parts) {
-            if (n.walkAmp == 0 && n.swayAmp == 0 && (n.name.equals("armL") || n.name.equals("armR"))) p.g(n.name)[0] += Mth.cos(ls * 0.6662f * d.gaitSpeed + (n.name.equals("armL") ? P : 0)) * 0.55f * d.gaitAmp * lsa;
+        boolean shut = e.getHealth() <= 0 || e.hurtTime > 0 || blinking(e) || System.getProperty("poppy.hurt") != null || System.getProperty("poppy.blink") != null;
+        if (shut) for (var n : rig.by.values()) if (n.eye) p.g(n.p.name)[7] *= 0.12f;
+
+        // legs: long planted stance, quick lifted swing with the knee folding under the body
+        float duty = duty(run);
+        for (Rig.Leg l : rig.legs) {
+            float u = Mth.frac((ph + l.phase) / Mth.TWO_PI), A = amp, th, knee, lift = 0;
+            if (u < duty) { float k = u / duty; th = A * (1 - 2 * k); knee = Mth.sin(P * k) * 0.14f * move; }
+            else { float k = (u - duty) / (1 - duty); th = A * (-1 + 2 * Pose.ease(k)) + Mth.sin(P * k) * A * 0.35f; lift = Mth.sin(P * Math.min(1, k * 1.12f)); knee = lift * (0.45f + 1.25f * run) * Math.min(1, A * 3); }
+            th = Mth.lerp(air, th, l.phase > 1 ? 0.55f : -0.35f); knee = Mth.lerp(air, knee, 0.7f);
+            p.g(l.name)[0] += th + knee * 0.45f;
+            if (l.shin != null) p.g(l.shin)[0] -= knee; else p.g(l.name)[4] += lift * A * l.len * 0.3f;
+            if (l.foot != null) p.g(l.foot)[0] -= (th - knee * 0.55f) * 0.6f;
         }
-        if (((!Anim.STILL && (e.tickCount + e.getId() * 13) % 90 < 4) || e.hurtTime > 0 || System.getProperty("poppy.hurt") != null || System.getProperty("poppy.blink") != null) && e.getHealth() > 0)
-            for (CreatureDef.Part n : d.parts) if (n.name.matches("^(eye[WRBLR]?|iris|pupil|glint)[LR]?$")) p.g(n.name)[7] *= 0.12f;
-        if (p.has("body")) {
-            float[] b = p.g("body");
-            b[4] += Math.abs(Mth.sin(ls * 0.6662f * d.gaitSpeed)) * lsa * 1.4f; b[0] -= Math.min(lsa, 1f) * 0.07f; b[7] += Mth.sin(age * 0.09f) * 0.012f;
-            if (e.hurtTime > 0) { b[0] += e.hurtTime * 0.025f; if (p.has("head")) p.g("head")[0] += e.hurtTime * 0.03f; }
+        for (CreatureDef.Part n : d.parts) if (n.walkAmp != 0 && rig.legs.stream().noneMatch(l -> l.name.equals(n.name))) p.g(n.name)[0] += Mth.cos(ph + n.walkPhase) * n.walkAmp * gait;
+
+        // arms counter-swing with a trailing, bent elbow; hunters carry them forward
+        float reach = rig.biped && d.h >= 1.5f ? chase * (0.35f + 0.35f * run) : 0;
+        for (Rig.Arm r : rig.arms) {
+            float[] a = p.g(r.name); boolean own = rig.by.get(r.name).p.walkAmp != 0;
+            float sw = own ? 0 : Mth.cos(ph + (r.side < 0 ? P : 0)) * gait * 0.95f * (1 - 0.4f * reach);
+            a[0] += sw + reach * 0.9f; a[2] += r.side * (0.05f + 0.1f * run + 0.05f * reach) + air * r.side * 0.5f;
+            if (r.fore != null) p.g(r.fore)[0] += rig.biped ? 0.12f + 0.55f * run + 0.5f * reach + Math.max(0, sw) * 0.6f : 0;
         }
-        if (p.has("head")) { float[] h = p.g("head"); h[1] += -headYaw * Mth.DEG_TO_RAD; h[0] += -headPitch * Mth.DEG_TO_RAD; }
-        if (p.has("body")) p.g("body")[4] += Mth.sin(age * 0.1f) * 0.35f;
-        int a = e.atk();
-        if (a >= 0) {
-            var sp = d.attacks.get(a);
+
+        float w = 0, st = 0, r = 0; int at = e.atk() < d.attacks.size() ? e.atk() : -1;
+        float s2 = Mth.sin(2 * ph), s1 = Mth.sin(ph), squash = Motion.at(mo.squash, pt), size = rig.legLen, two = rig.biped ? 1 : 0.35f;
+        String trunk = p.has("body") ? "body" : null;
+        if (trunk != null) {
+            float[] b = p.g(trunk);
+            b[0] += -gait * 0.10f - chase * (0.05f + 0.13f * move) * two + Motion.at(mo.lean, pt) + Motion.at(mo.gx, pt) + s2 * gait * 0.03f;
+            b[1] += s1 * gait * 0.16f * two; b[2] += Mth.cos(ph) * gait * 0.09f * two + Motion.at(mo.bank, pt) + Motion.at(mo.gz, pt);
+            b[3] += Mth.cos(ph) * gait * size * 0.05f * two + (rig.biped && dead == 0 ? Mth.sin(age * 0.035f) * size * 0.012f * calm : 0);
+            float br = dead > 0 ? 0 : Mth.sin(age * (0.09f + 0.12f * chase)) * (0.012f + 0.008f * chase);
+            b[7] *= 1 + br + squash; b[6] *= 1 + br * 0.6f - squash * 0.5f; b[8] *= 1 + br * 0.6f - squash * 0.5f;
+            b[1] += -headYaw * Mth.DEG_TO_RAD * 0.18f * two;
+        }
+        if (p.has("head")) {
+            float[] h = p.g("head"); float share = trunk == null ? 1 : 1 - 0.18f * two;
+            h[1] += -headYaw * Mth.DEG_TO_RAD * share + Motion.at(mo.lookY, pt) - s1 * gait * 0.14f * two;
+            h[0] += -headPitch * Mth.DEG_TO_RAD + Motion.at(mo.lookX, pt) + gait * 0.07f + chase * (0.04f + 0.1f * move) * two + Motion.at(mo.gx, pt) * 0.8f - s2 * gait * 0.025f;
+            h[2] += -Mth.cos(ph) * gait * 0.06f * two + Motion.at(mo.gz, pt) * 1.2f;
+        }
+        for (int i = 0; i < rig.chain.size(); i++) p.g(rig.chain.get(i))[1] += Mth.sin(ph * 0.5f - i * 0.9f) * (0.05f + gait * 0.28f) * (dead > 0 ? 0 : 1);
+
+        if (at >= 0) {
+            var sp = d.attacks.get(at);
             float t = e.atkTick() + pt;
-            float w = Mth.clamp(t / sp.wind(), 0, 1), st = Mth.clamp((t - sp.wind()) / sp.strike(), 0, 1), r = Mth.clamp((t - sp.wind() - sp.strike()) / sp.rec(), 0, 1);
+            w = Mth.clamp(t / sp.wind(), 0, 1); st = Mth.clamp((t - sp.wind()) / sp.strike(), 0, 1); r = Mth.clamp((t - sp.wind() - sp.strike()) / sp.rec(), 0, 1);
+            float[] fore = new float[rig.arms.size()];
+            for (int i = 0; i < fore.length; i++) if (rig.arms.get(i).fore != null) fore[i] = p.g(rig.arms.get(i).fore)[0];
             if (sp.anim() != null) sp.anim().apply(p, e, w, st, r, age);
             else pose(p, sp.kind(), w, st, r, age, e);
+            // elbows the choreography left alone: cock during the windup, snap straight on the hit
+            for (int i = 0; i < fore.length; i++) if (rig.arms.get(i).fore != null && rig.biped) { float[] a = p.g(rig.arms.get(i).fore); if (a[0] == fore[i]) a[0] += r > 0 ? 0.1f * (1 - r) : Mth.lerp(Pose.strike(st), 0.75f * Pose.wind(w), 0.08f); }
+            if (w > 0.55f && st == 0 && trunk != null) { float q = (w - 0.55f) * 0.035f; p.add(trunk, Mth.sin(age * 2.9f) * q, 0, Mth.sin(age * 3.7f) * q); }
         }
+        if (dead > 0) die(p, rig, dead);
+        if (trunk != null) { float[] b = p.g(trunk); mo.sample(b[0], b[1], b[2]); }
+        if (!STILL) mo.springs(p, pt, 1 - 0.6f * dead);
+        p.rootY = (rig.ground(p) + (rig.legs.isEmpty() ? 0 : Mth.abs(s1) * gait * run * size * 0.12f)) * (1 - air);
         return p;
+    }
+    /** Share of the stride a foot spends on the ground: long when walking, short when running. */
+    static float duty(float run) { return 0.62f - 0.2f * run; }
+    static boolean blinking(PoppyMob e) { return !STILL && (e.tickCount + e.getId() * 13) % 90 < 4; }
+
+    /** Knees give way and the limbs go slack; PoppyRenderer topples the whole model on top of this. */
+    private static void die(Pose p, Rig rig, float t) {
+        float k = Pose.ease(t / 0.35f), slack = Pose.ease((t - 0.25f) / 0.5f), flat = 1 - Pose.ease((t - 0.45f) / 0.35f);
+        for (Rig.Leg l : rig.legs) { float b = k * (l.phase > 1 ? 1f : 0.75f) * (0.3f + 0.7f * flat); if (l.shin != null && rig.biped) { p.g(l.name)[0] += 0.55f * b; p.g(l.shin)[0] -= 1.15f * b; } else p.g(l.name)[2] += (l.name.endsWith("L") ? -1 : 1) * 0.25f * k; }
+        for (Rig.Arm a : rig.arms) { float[] q = p.g(a.name); q[0] += 0.5f * k * flat - slack * 0.15f; q[2] += a.side * 0.7f * slack; if (a.fore != null) p.g(a.fore)[0] += 0.3f * slack; }
+        if (p.has("head")) { float[] h = p.g("head"); h[0] -= 0.4f * k * flat; h[2] += 0.3f * slack; }
+        if (p.has("body") && rig.biped) p.g("body")[0] -= 0.22f * k * flat;
     }
 
     /** Apply to every node whose name starts with prefix. */

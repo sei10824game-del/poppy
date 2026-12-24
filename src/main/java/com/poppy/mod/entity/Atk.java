@@ -33,9 +33,10 @@ public enum Atk {
         if (!(m.level() instanceof ServerLevel lv)) return;
         int hit = s.wind() + 1; int wind = s.wind(), strike = s.strike();
         Vec3 look = Fx.flat(m);
+        if (t == 1 && m.def.h >= 2.2f && wind >= 14 && this != SCREAM && this != SUMMON) m.playSound(SoundEvents.RAVAGER_AMBIENT, 1.4f, Mth.clamp(1.5f - m.def.h * 0.13f, 0.5f, 1.2f)); // audible tell for heavy moves
         switch (this) {
             case CUSTOM -> { if (s.custom() != null) s.custom().tick(m, s, t); }
-            case SWIPE -> { if (t == hit) { sound(m, 1); for (LivingEntity e : Fx.arc(m, s.reach(), 0.1)) Fx.hit(m, e, s.dmg(), 0.9f, look.yRot(-1.2f).add(look)); } }
+            case SWIPE -> { if (t == hit) { sound(m, 1); Vec3 f = m.position().add(look.scale(m.getBbWidth() * 0.5 + 0.8)); lv.sendParticles(ParticleTypes.SWEEP_ATTACK, f.x, m.getY(0.55), f.z, 1 + (int) m.getBbWidth(), m.getBbWidth() * 0.3, 0.15, m.getBbWidth() * 0.3, 0); for (LivingEntity e : Fx.arc(m, s.reach(), 0.1)) Fx.hit(m, e, s.dmg(), 0.9f, look.yRot(-1.2f).add(look)); } }
             case CLAP -> { if (t == hit) { sound(m, 2); for (LivingEntity e : Fx.arc(m, s.reach(), 0.2)) { Fx.hit(m, e, s.dmg(), 0.8f, look); e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 2)); }
                 lv.sendParticles(ParticleTypes.EXPLOSION, m.getX() + look.x * 1.5, m.getY() + m.getBbHeight() * 0.6, m.getZ() + look.z * 1.5, 1, 0, 0, 0, 0); } }
             case BITE -> { if (t == hit) { sound(m, 3); for (LivingEntity e : Fx.arc(m, s.reach(), 0.3)) { Fx.hit(m, e, s.dmg() * 1.2f, 0.2f, look);
@@ -44,6 +45,8 @@ public enum Atk {
                 for (LivingEntity e : Fx.foes(m, c, r)) { Fx.hit(m, e, s.dmg() * (float) (1.0 - 0.5 * e.position().distanceTo(c) / r), 1.1f, e.position().subtract(c)); e.setDeltaMovement(e.getDeltaMovement().add(0, 0.55, 0)); e.hurtMarked = true;
                     if (this == STOMP) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1)); }
                 lv.sendParticles(ParticleTypes.EXPLOSION, c.x, m.getY() + 0.2, c.z, 3, r * 0.3, 0, r * 0.3, 0);
+                var floor = lv.getBlockState(net.minecraft.core.BlockPos.containing(c.x, m.getY() - 0.2, c.z));
+                if (!floor.isAir()) lv.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, floor), c.x, m.getY() + 0.2, c.z, (int) (30 * r), r * 0.4, 0.1, r * 0.4, 0.3);
                 for (int i = 0; i < 40; i++) { double a = i / 40.0 * Mth.TWO_PI; lv.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, c.x + Math.cos(a) * r * 0.8, m.getY() + 0.1, c.z + Math.sin(a) * r * 0.8, 0, Math.cos(a), 0.05, Math.sin(a), 0.2); } } }
             case SPIN -> { if (t > hit && t <= hit + strike && t % 3 == 0) { sound(m, 1); for (LivingEntity e : Fx.foes(m, m.position(), s.reach())) Fx.hit(m, e, s.dmg() * 0.6f, 0.9f, e.position().subtract(m.position()).add(0, 0.3, 0)); } }
             case SCREAM -> { if (t == hit) { m.playSound(SoundEvents.RAVAGER_ROAR, 3f, 0.6f); for (LivingEntity e : Fx.arc(m, s.reach(), 0.4)) { Fx.hit(m, e, s.dmg(), 0.5f, look);

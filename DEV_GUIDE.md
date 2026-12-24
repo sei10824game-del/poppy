@@ -1,6 +1,6 @@
 # Poppy Play Time mod – developer guide (Forge 1.20.1, mod id `poppyplaytime`)
 
-One entity class (`PoppyMob`) serves every creature; a creature is a `CreatureDef` (stats + box-model tree + attack list). No textures: models are trees of coloured boxes (`white.png` tinted per part).
+One entity class (`PoppyMob`) serves every creature; a creature is a `CreatureDef` (stats + box-model tree + attack list). Models are trees of coloured boxes; the client bakes them into rounded, shaded, furry meshes at startup (see "Rendering and motion").
 
 ## Add a creature
 1. In your batch file `creature/BatchX.java` (`static List<CreatureDef> all()`), build defs with `CreatureDef.of(id, "English name", "日本語名")`. See `HuggyWuggy.java` for the reference pattern.
@@ -23,11 +23,18 @@ All `PoppyMob`s attack players and every non-Poppy living mob; every vanilla/mod
 Small toy: hp 20-40 dmg 3-5; mid: hp 60-120 dmg 6-9; boss: hp 300-1000 dmg 10-16 `.boss()`. `.spawn(weight)` for natural overworld spawn (1-3 rare; 0 = eggs/summon only).
 
 ## Canon pipeline (models, faces, animation) – added later
-- `creature/Batch*.java` hold the original data; `Creatures.add` runs `Canon.apply(def)` on every creature. `Canon*.java` then **replace the part tree** (per id, builders in Canon/Canon2/Canon4/Canon5/Canon6/BatchH), apply `SIZE` target heights, idle sway (`alive`), detail pass (`detail`: shading bands, fur tufts, digits; flagged `detail` = skipped >22 blocks away), materials (`materials`), attack sets (`Canon3.SETS`) and choreography (`Canon7`).
-- Parts: `mat` (0 plain,1 fur,2 cloth,3 plastic,4 metal,5 shaggy fur,6 yarn → `textures/entity/mat_*.png`), `decal` (alpha PNG on the box's front face, `textures/entity/decal/NAME.png`; `NAME_blink/_hurt/_open` variants swap automatically, see `PoppyRenderer.BLINK/HURT/STATES`), `rx/ry/rz` (rest rotation), `scl` (static scale), `glow`.
+- `creature/Batch*.java` hold the original data; `Creatures.add` runs `Canon.apply(def)` on every creature. `Canon*.java` then **replace the part tree** (per id, builders in Canon/Canon2/Canon4/Canon5/Canon6/BatchH), apply `SIZE` target heights, idle sway (`alive`), automatic knees/elbows (`Joints.split` turns one-box limbs into `leg#`+`shin#`, `arm#`+`fore#`), detail pass (`detail`: digits; flagged `detail` = skipped far away), materials (`materials`), attack sets (`Canon3.SETS`) and choreography (`Canon7`).
+- Parts: `mat` (0 plain,1 fur,2 cloth,3 plastic,4 metal,5 shaggy fur,6 yarn → tiles of `textures/entity/skin_atlas.png`), `decal` (alpha PNG on the box's front face, `textures/entity/decal/NAME.png`; `NAME_blink/_hurt/_open` variants swap automatically, see `PoppyRenderer.BLINK/HURT/STATES`), `rx/ry/rz` (rest rotation), `scl` (static scale), `glow`.
 - Add a face: build a thin plate part named `decalFace` in front of the head box and call `d.decal("name")`; draw `name.png` (+ `_blink`, `_hurt`).
 
+## Rendering and motion (client)
+- `Rig` – baked once per creature on a background thread: rounded boxes (`Mesh.roundBox`), contact shadows, joint overlap, wrapped decals, and which parts are legs/arms/trailing parts. **Part names decide behaviour** (`leg#`, `shin#`, `foot#`, `arm#`, `fore#`, `head`, `body`, `seg0..`, `ear/hair/tail/wing...`), so use the standard names.
+- `Mesh.emit` – the hot loop: back faces rejected before transforming, highlights/rim light, fur shells. Detail level comes from distance / size; `PoppyRenderer.BUDGET` (vertices per frame) lowers it further in crowds.
+- `Motion` – per-creature state, one step per tick. Stride phase follows the distance really covered; cadence comes from leg length, so feet do not slide. Tune a character with `gaitSpeed` (cadence) and `gaitAmp` (arm/body swing) in `Canon.balance`. Springs drive hanging parts; footfalls trigger sound, dust and `ClientFx` camera shake (scaled by the vanilla Distortion Effects slider).
+- `Anim.compute` – locomotion → attack choreography → springs → `Rig.ground` (keeps the supporting foot on the floor for any pose). `Pose` keys: windup eases in early and creeps, strike overshoots and settles.
+- `tools/gen_materials.py` regenerates `skin_atlas.png` and `halo.png` (numpy + Pillow).
+
 ## Dev tools
-- `tools/shot.sh out.png "id,id" [yaw] [gap] [dist]` launches the client under Xvfb, lines creatures up and saves a screenshot (needs `run/world` copied to `run/saves/shot`; see script). Extra JVM flags via `JAVA_TOOL_OPTIONS`: `-Dpoppy.atk=INDEX:OFFSET` (freeze mid-attack), `-Dpoppy.blink=1`, `-Dpoppy.hurt=1`, `-Dpoppy.pitch`.
+- `tools/shot.sh out.png "id,id;id,id" [yaw] [gap] [dist]` launches the client under Xvfb once and saves a contact sheet, one cell per `;` group (needs `run/world`: run `runGameTestServer` once). Extra JVM flags via `JAVA_TOOL_OPTIONS`: `-Dpoppy.film=COUNT:STEP` (motion sequence), `-Dpoppy.gait=BLOCKS_PER_SECOND` (walk on the spot; negative = chasing), `-Dpoppy.kill=OFFSET`, `-Dpoppy.time=18000` (night), `-Dpoppy.still=1`, `-Dpoppy.atk=INDEX:OFFSET` (freeze mid-attack), `-Dpoppy.blink=1`, `-Dpoppy.hurt=1`, `-Dpoppy.pitch`.
 - `POPPY_DUMP=dir` (env, during `runGameTestServer`) dumps part trees/poses as JSON; `POPPY_AUDIT=1` lists animation targets that don't exist on the new rig.
 - Built jar: `./gradlew build` → `build/libs/`; a copy is kept in `dist/`.

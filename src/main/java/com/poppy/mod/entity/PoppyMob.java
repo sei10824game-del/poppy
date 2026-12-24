@@ -34,6 +34,8 @@ public class PoppyMob extends Monster {
     public final int[] cd;
     public LivingEntity grabbed;
     public int holdTicks, atkT, gcd;
+    /** Client only: client.Motion state of this creature. */
+    public Object clientMotion;
     public final Set<Integer> hitOnce = new HashSet<>();
     private final ServerBossEvent bossBar;
 
@@ -42,6 +44,7 @@ public class PoppyMob extends Monster {
         this.def = def; this.cd = new int[def.attacks.size()]; this.xpReward = (int) (def.hp / 4);
         bossBar = def.boss ? new ServerBossEvent(Component.literal(def.name), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10) : null;
         if (def.boss) setPersistenceRequired();
+        setMaxUpStep(def.h >= 4.5f ? 1.6f : def.h >= 2.2f ? 1.1f : 0.6f); // long legs simply step over blocks
     }
 
     public static AttributeSupplier.Builder attrs(CreatureDef d) {
@@ -72,8 +75,7 @@ public class PoppyMob extends Monster {
     @Override protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource d) { return switch (voice()) { case 2 -> net.minecraft.sounds.SoundEvents.RAVAGER_HURT; case 1 -> net.minecraft.sounds.SoundEvents.HOGLIN_HURT; default -> net.minecraft.sounds.SoundEvents.CAT_HURT; }; }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() { return switch (voice()) { case 2 -> net.minecraft.sounds.SoundEvents.RAVAGER_DEATH; case 1 -> net.minecraft.sounds.SoundEvents.HOGLIN_DEATH; default -> net.minecraft.sounds.SoundEvents.CAT_DEATH; }; }
     @Override protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState st) {
-        super.playStepSound(pos, st);
-        if (def.h >= 2.5f) playSound(net.minecraft.sounds.SoundEvents.WOOL_STEP, 0.6f, 0.6f);
+        super.playStepSound(pos, st); // heavy footfalls are played by client.Motion, in time with the feet
     }
 
     // Drops: stuffing-themed loot (wool nearest the egg colour, string, nuggets); bosses add rarer items.
@@ -116,9 +118,26 @@ public class PoppyMob extends Monster {
         if (best != null) setTarget(best);
     }
 
+    /** Bosses below half health: faster, attacks recharge sooner. */
+    public boolean enraged() { return def.boss && getHealth() < getMaxHealth() * 0.5f; }
+
+    /** Longer than vanilla's 20 ticks so the buckle-topple-settle animation can play out. */
+    @Override protected void tickDeath() {
+        if (++deathTime >= 38 && !level().isClientSide && !isRemoved()) { level().broadcastEntityEvent(this, (byte) 60); remove(RemovalReason.KILLED); }
+    }
+
+    private boolean roared;
     @Override public void aiStep() {
         super.aiStep();
         if (!level().isClientSide) retarget();
+        if (!level().isClientSide && isAlive()) {
+            setAggressive(getTarget() != null);
+            if (enraged()) {
+                if (!roared) { roared = true; playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 3f, 0.7f); if (bossBar != null) bossBar.setColor(BossEvent.BossBarColor.PURPLE); }
+                for (int i = 0; i < cd.length; i++) if (cd[i] > 0 && tickCount % 2 == 0) cd[i]--;
+                if (tickCount % 6 == 0) ((net.minecraft.server.level.ServerLevel) level()).sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, getX(), getY() + getBbHeight() * 0.7, getZ(), 2, getBbWidth() * 0.3, getBbHeight() * 0.15, getBbWidth() * 0.3, 0.01);
+            }
+        }
         if (level().isClientSide) return;
         for (int i = 0; i < cd.length; i++) if (cd[i] > 0) cd[i]--;
         if (gcd > 0) gcd--;
