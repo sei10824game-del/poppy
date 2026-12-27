@@ -42,8 +42,9 @@ final class Preview implements VertexConsumer {
         CreatureDef.Part p = n.p; if (p.when == (open ? 1 : 2)) return;
         ps.pushPose(); ps.translate(p.px, p.py, p.pz); ps.mulPose(new Quaternionf().rotationZYX(p.rz, p.ry, p.rx)); if (p.scl != 0) ps.scale(p.scl, p.scl, p.scl);
         int l = p.glow ? 0xF000F0 : 0xA000A0; boolean furry = n.fur != null && !p.glow;
-        n.lod[furry ? 1 : LOD].emit(ps.last(), vc, new Mesh.Look(p.mat, p.color, Mesh.BRIGHT[p.mat], n.spec, n.specPow, n.rim, 0, 0), l, 0);
-        if (furry && LOD == 0) n.fur.emit(ps.last(), vc, new Mesh.Look((p.mat == 5 ? 2 : p.mat == 6 ? 3 : 1) * Mesh.COLS, p.color, 1.3f, 0, 1, n.rim, Mesh.SHELLS, n.furLen), l, 0);
+        n.lod[furry ? 1 : LOD].emit(ps.last(), vc, new Mesh.Look(Mesh.tileOf(p.mat), p.color, Mesh.BRIGHT[p.mat], n.spec, n.specPow, n.rim, 0, 0), l, 0);
+        if (n.art[0] != null) n.art[LOD].emit(ps.last(), vc, new Mesh.Look(-1, 0xffffff, 1, n.spec, n.specPow, n.rim, 0, 0), l, 0);
+        if (furry && LOD == 0) n.fur.emit(ps.last(), vc, new Mesh.Look(Mesh.furOf(p.mat), p.color, 1.3f, 0, 1, n.rim, Mesh.SHELLS, n.furLen), l, 0);
         for (Rig.Node c : n.kids) draw(c, ps, vc, open);
         ps.popPose();
     }
@@ -59,16 +60,17 @@ final class Preview implements VertexConsumer {
         ids.parallelStream().forEach(raw -> { try {
             boolean open = raw.endsWith("+"); String id = raw.replace("+", ""); CreatureDef d = Creatures.BY_ID.get(id); long t0 = System.nanoTime(); Rig r = new Rig(d); long ms = (System.nanoTime() - t0) / 1000000;
             float[] lo = {1e9f, 1e9f, 1e9f}, hi = {-1e9f, -1e9f, -1e9f}; Vector3f v = new Vector3f();
-            for (var n : r.by.values()) if (n.p.shape != 3) for (int i = 0; i < 8; i++) { n.rest.transformPosition(n.p.cx + ((i & 1) - .5f) * n.p.w, n.p.cy + ((i >> 1 & 1) - .5f) * n.p.h, n.p.cz + ((i >> 2) - .5f) * n.p.d, v); for (int k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], v.get(k)); hi[k] = Math.max(hi[k], v.get(k)); } }
-            float ext = Math.max(hi[1] - lo[1], Math.max(hi[0] - lo[0], (hi[2] - lo[2]) * (float) Math.abs(Math.sin(Math.toRadians(yaw))))), dist = ext * 1.75f + (hi[2] - lo[2]) / 2;
+            boolean face = Boolean.getBoolean("face") && r.by.containsKey("head"); // -Dface=true: frame the head only
+            for (var n : r.by.values()) if (n.p.shape != 3 && (!face || n.p.name.matches("head|jaw|face"))) for (int i = 0; i < 8; i++) { n.rest.transformPosition(n.p.cx + ((i & 1) - .5f) * n.p.w, n.p.cy + ((i >> 1 & 1) - .5f) * n.p.h, n.p.cz + ((i >> 2) - .5f) * n.p.d, v); for (int k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], v.get(k)); hi[k] = Math.max(hi[k], v.get(k)); } }
+            float ext = Math.max(hi[1] - lo[1], Math.max(hi[0] - lo[0], (hi[2] - lo[2]) * (float) Math.abs(Math.sin(Math.toRadians(yaw))))), dist = ext * (face ? 2.1f : 1.75f) + (hi[2] - lo[2]) / 2;
             Preview p = new Preview(size * ss, dist, 0); PoseStack ps = new PoseStack();
             ps.translate(0, 0, -dist); ps.mulPose(new Quaternionf().rotationX((float) Math.toRadians(pitch))); ps.mulPose(new Quaternionf().rotationY((float) Math.toRadians(180 + yaw))); ps.translate(-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -(lo[2] + hi[2]) / 2);
             synchronized (Preview.class) { for (var n : r.roots) draw(n, ps, p, open); } // Mesh.emit reuses one buffer
             BufferedImage big = new BufferedImage(p.W, p.H, BufferedImage.TYPE_INT_ARGB); big.setRGB(0, 0, p.W, p.H, p.px, 0, p.W);
             BufferedImage out = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB); var g = out.createGraphics(); g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR); g.drawImage(big, 0, 0, size, size, null); g.dispose();
             ImageIO.write(out, "png", new File(a[0], raw + ".png"));
-            int verts = 0; for (var n : r.by.values()) { boolean fur = n.fur != null && !n.p.glow; verts += n.lod[fur ? 1 : 0].v.length / Mesh.S + (fur ? n.fur.v.length / Mesh.S * 5 : 0); }
-            System.out.printf("%s parts %d verts %d bake %dms h %.1f/%.1f feet %.2f w %.1f (box %.1f) legs %s arms %s%n", raw, r.by.size(), verts, ms, hi[1], d.h * 16, lo[1], hi[0] - lo[0], d.w * 16, r.legs.stream().map(l -> l.name).toList(), r.arms.stream().map(l -> l.name).toList());
+            int verts = 0; for (var n : r.by.values()) { boolean fur = n.fur != null && !n.p.glow; verts += (n.art[0] == null ? 0 : n.art[0].v.length / Mesh.S) + n.lod[fur ? 1 : 0].v.length / Mesh.S + (fur ? n.fur.v.length / Mesh.S * 5 : 0); }
+            System.out.printf("%s parts %d verts %d thrift %d bake %dms h %.1f/%.1f feet %.2f w %.1f (box %.1f) legs %s arms %s%n", raw, r.by.size(), verts, r.thrift, ms, hi[1], d.h * 16, lo[1], hi[0] - lo[0], d.w * 16, r.legs.stream().map(l -> l.name).toList(), r.arms.stream().map(l -> l.name).toList());
         } catch (Throwable t) { System.out.println(raw + " FAILED"); for (Throwable c = t; c != null; c = c.getCause()) { System.out.println("  " + c); for (int i = 0; i < Math.min(6, c.getStackTrace().length); i++) System.out.println("    " + c.getStackTrace()[i]); } } });
         System.exit(0);
     }

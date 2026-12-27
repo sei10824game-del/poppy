@@ -11,7 +11,7 @@ git clone https://github.com/sei10824game-del/poppy && cd poppy && git checkout 
 - 撮影/回帰テスト (`tools/shot.sh`, `tools/qa.sh`) は Linux + Xvfb 前提。Windows では runClient で目視。
 
 ## 現状 (72体 + Huggy)
-- 全 73 体を公式 Wiki の画像と見比べて造形し直し済み。能力値と攻撃は `wip/Batch*.java`、造形は `wip/Sculpt*.java`(道具は `S.java` / `Shapes.java`)。**編集は `wip/` 側を正とし `src/main/java/com/poppy/mod/creature/` へコピーする運用** (`cp wip/*.java src/main/java/com/poppy/mod/creature/`)。`CreatureDef.java` / `HuggyWuggy.java` は src のみ。コピー後に必ずビルド。
+- 全 73 体を公式 Wiki の画像と見比べて造形し直し済み。顔は専用の「絵」(頭 / 眼球 / 口 / 歯)を貼り、口と眼窩は本当にくぼませている(`Faces` と `tools/paint/Painter.java`)。能力値と攻撃は `wip/Batch*.java`、造形は `wip/Sculpt*.java`(道具は `S.java` / `Shapes.java`)。**編集は `wip/` 側を正とし `src/main/java/com/poppy/mod/creature/` へコピーする運用** (`cp wip/*.java src/main/java/com/poppy/mod/creature/`)。`CreatureDef.java` / `HuggyWuggy.java` は src のみ。コピー後に必ずビルド。
 - 実装済み: 球・チューブ・曲面パッチの立体造形+接触影+つや+多層の毛(`client/Rig`,`Mesh`)、足が滑らない歩行・膝/肘・揺れもの・接地補正(`client/Motion`,`Anim`)、足音/土煙/画面揺れ、段差越え、ボス激昂(体力半分以下)、立体の顔(瞬き/ダメージで目を閉じ、攻撃中に口が開く)、汚れ(Nightmare)、発光目、待機の揺れ(四肢含む)、キャラ別の歩き方、攻撃セット+振り付け、体力/攻撃力バランス、ドロップ、Nightmare夜限定スポーン、出現/死亡演出、遠距離は細部を省略(LOD)、敵対切替(遠い標的→近い敵/攻撃者)。
 - 見た目確認の基準画像: `tools/qa/baseline/` (描画刷新後に取り直し済み)。`tools/qa.sh` 1回の起動で全キャラを比較。
 
@@ -19,11 +19,11 @@ git clone https://github.com/sei10824game-del/poppy && cd poppy && git checkout 
 1. 動きの参考: 公式の動画 GIF が Wiki に 45 本以上ある(`api.php?action=query&list=allimages&aiprop=url&aimime=image/gif` で検索、`static.wikia.nocookie.net` から取得可)。これを見て追跡の姿勢を調整済み(`Canon.balance()` の `waddle/spread/sweep/carry/crouch/hunch`)。YouTube 本体は引き続きクラウドから取得不可なので、長い戦闘場面の動きは未照合。
 2. ゲーム内プレイ未確認: 体力/攻撃力、ドロップ量、揺れの振れ幅、出現演出、夜限定スポーン。
 3. 原作に存在しないもの(創作): `mama_long_legs`(原作の家族は Mommy / Daddy / Baby の 3 人)、`mini_prototype`、`mini_doughman`。ナイトメア形態が原作にあるのは Huggy と CatNap だけで、他の `nightmare_*` は原作の「怒り」「破損」「Ruined」の画像を基にし、目は原作に合わせて黒い空洞か白い点にしている。
-4. 重いキャラ(Yarnaby、Prototype、Miss Delight)は至近距離で 1 体あたり描画 2〜3ms (クラウドの CPU で計測)。実機で重ければ `Rig.CAP` を下げる。
+4. 重いキャラ(Yarnaby、Prototype、Miss Delight)は至近距離で 1 体あたり描画 約 2ms (クラウドの CPU で計測)。実機で重ければ `Rig.CAP` を下げる。
 5. 原作の声は未収録(バニラ音の流用)。音声ファイルがあれば `PoppyMob` の getAmbient/Hurt/Death を差し替え。
 
 ## 注意
 - jar を更新するときは `./gradlew build` 後に `cp build/libs/poppyplaytime-1.0.0.jar dist/`。
-- 質感アトラスと煙の画像は `tools/gen_materials.py` で再生成できる。
+- 質感アトラスと煙の画像は `tools/gen_materials.py`、顔の絵は `tools/paint.sh` で再生成できる。頭の形や色を変えたら `tools/paint.sh` を必ず流す(影の位置が造形から決まるため)。
 - 造形の確認は `tools/preview.sh` が速い(ゲームを起動せず数秒で描画)。
 - 参考画像は Poppy Playtime wiki (poppy-playtime.fandom.com) の `api.php?action=query&prop=pageimages` で取得できる。

@@ -52,7 +52,7 @@ final class Canon {
         Float hs = SIZE.get(d.id);
         if (hs != null) { float r = hs / d.h; d.size(net.minecraft.util.Mth.clamp(d.w * r, 0.45f, hs * (d.id.matches(".*(pj|yarnaby).*|bubby_chumz|candy_cat") ? 1.2f : 0.6f)), hs); } // a hitbox wider than the body cannot walk through anything
         balance(d);
-        d.parts.clear(); Sculpt.MAP.get(d.id).accept(d);
+        d.parts.clear(); Sculpt.MAP.get(d.id).accept(d); Faces.apply(d);
         alive(d); retarget(d); Canon3.apply(d); check(d);
     }
     private static void check(CreatureDef d) {
@@ -60,6 +60,7 @@ final class Canon {
         for (var pt : d.parts) {
             if (pt.parent != null && !seen.contains(pt.parent)) throw new IllegalStateException(d.id + ": part " + pt.name + " has undefined parent " + pt.parent);
             if (!seen.add(pt.name)) throw new IllegalStateException(d.id + ": duplicate part " + pt.name);
+            if (pt.art != null) Faces.rect(pt.art); // throws if the painting has no place in the atlas
         }
     }
 

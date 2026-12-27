@@ -11,7 +11,7 @@ import java.util.List;
  */
 final class S {
     static final float N = Float.NaN;
-    static final int FUR = 1, FELT = 2, PLASTIC = 3, METAL = 4, SHAG = 5, YARN = 6;
+    static final int FUR = 1, FELT = 2, PLASTIC = 3, METAL = 4, SHAG = 5, YARN = 6, HAIR = 7, CURL = 8, ROPE = 9;
     final CreatureDef d; final float k; int mat = FELT;
     private final List<Part> last = new ArrayList<>();
     S(CreatureDef d, float total) { this.d = d; k = d.h * 16 / total; }
@@ -62,6 +62,22 @@ final class S {
             return raw(a, b, 0, 0, 0, col, g);
         });
     }
+    /** Hair combed over a ball: `count` flat locks spread over guide lines (a,b rows, all with the same number of points), thick in the middle and pointed at the tip. */
+    S locks(String n, String par, int col, float r, int count, float lift, float[]... lines) {
+        return add(n, par, (a, b, s) -> {
+            Part q = get(b); int m = lines[0].length / 2, w = (m + 1) * 4; float[] g = new float[count * w], o = new float[6]; java.util.Random rnd = new java.util.Random(n.hashCode());
+            for (int i = 0; i < count; i++) {
+                float t = count == 1 ? 0 : i * (lines.length - 1f) / (count - 1); int e = Math.min(lines.length - 2, (int) t); float f = t - e, big = 0.8f + 0.4f * rnd.nextFloat(), da = (rnd.nextFloat() - 0.5f) * 5, db = (rnd.nextFloat() - 0.6f) * 9;
+                for (int j = 0; j < m; j++) {
+                    float u = j / (m - 1f), A = lines[e][j * 2] + (lines[e + 1][j * 2] - lines[e][j * 2]) * f + da * u, B = lines[e][j * 2 + 1] + (lines[e + 1][j * 2 + 1] - lines[e][j * 2 + 1]) * f + db * u * u;
+                    Shapes.surf(q, s * A * u(q), B * v(q), (lift + (i % 2 == 0 ? 0 : r * 0.35f)) * k, o); System.arraycopy(o, 0, g, i * w + j * 4, 3); g[i * w + j * 4 + 3] = r * k * big * (u < 0.35f ? 0.6f + u * 1.15f : 1 - (u - 0.35f) * 1.45f + 0.001f);
+                }
+                Arrays.fill(g, i * w + m * 4, i * w + w, N);
+            }
+            return raw(a, b, 0, 0, 0, col, g);
+        });
+    }
+    static float[] row(float... ab) { return ab; }
     private float u(Part q) { return q.shape == Shapes.BOX ? k : 1; }
     private float v(Part q) { return q.shape == Shapes.BALL ? 1 : k; }
     /** Thin skin on the parent's surface: rows a, top, bottom (left to right). */
@@ -80,12 +96,15 @@ final class S {
         return skin(n, par, col, g);
     }
     /** Spikes growing out of the parent's surface: rows a, b, length; lean = how much they follow -y (teeth: + down, - up) instead of the surface normal. */
-    S teeth(String n, String par, int col, float r, float lean, float... abl) {
+    S teeth(String n, String par, int col, float r, float lean, float... abl) { return grown(n, par, col, r, lean, 0.62f, 0.02f, abl); }
+    /** Blunt human teeth, same rows. */
+    S pegs(String n, String par, int col, float r, float lean, float... abl) { return grown(n, par, col, r, lean, 1.04f, 0.92f, abl).flat(); }
+    S grown(String n, String par, int col, float r, float lean, float mid, float tip, float... abl) {
         return add(n, par, (a, b, s) -> {
             Part q = get(b); int c = abl.length / 3; float[] g = new float[c * 16], o = new float[6];
             for (int i = 0; i < c; i++) {
                 float L = abl[i * 3 + 2] * k, m = 1 - Math.abs(lean); Shapes.surf(q, s * abl[i * 3] * u(q), abl[i * 3 + 1] * v(q), 0, o);
-                for (int j = 0; j < 3; j++) { float t = j * 0.5f; for (int e = 0; e < 3; e++) g[i * 16 + j * 4 + e] = o[e] + o[3 + e] * (L * t * m + r * k * 0.3f) - (e == 1 ? L * t * lean : 0); g[i * 16 + j * 4 + 3] = r * k * (j == 0 ? 1 : j == 1 ? 0.62f : 0.02f); }
+                for (int j = 0; j < 3; j++) { float t = j * 0.5f; for (int e = 0; e < 3; e++) g[i * 16 + j * 4 + e] = o[e] + o[3 + e] * (L * t * m + r * k * 0.3f) - (e == 1 ? L * t * lean : 0); g[i * 16 + j * 4 + 3] = r * k * (j == 0 ? 1 : j == 1 ? mid : tip); }
                 Arrays.fill(g, i * 16 + 12, i * 16 + 16, N);
             }
             return raw(a, b, 0, 0, 0, col, g);
@@ -121,6 +140,9 @@ final class S {
     S det() { for (Part p : last) p.detail = true; return this; }
     S when(int w) { for (Part p : last) p.when = w; return this; }
     S fur(float len) { for (Part p : last) p.fur = len * k; return this; }
+    S pear(float k) { for (Part p : last) p.pear = k; return this; }
+    /** Turns a skin on a ball into a hollow of this depth. */
+    S bowl(float depth) { for (Part p : last) p.bowl = depth * k; return this; }
     S flat() { for (Part p : last) p.flat = true; return this; }
     /** Tube cross-section stretch in x and z. */
     S sq(float x, float z) { for (Part p : last) { p.sqx = x; p.sqz = z; p.w *= x; p.cx *= x; p.d *= z; p.cz *= z; } return this; }

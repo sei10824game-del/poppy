@@ -20,8 +20,8 @@ public final class Shapes {
     public static void surf(Part q, float a, float b, float lift, float[] o) {
         double t = Math.toRadians(a), f = Math.toRadians(b);
         if (q.shape == BALL) {
-            float x = (float) (Math.sin(t) * Math.cos(f)), y = (float) Math.sin(f), z = (float) (-Math.cos(t) * Math.cos(f));
-            put(o, q.cx, q.cy, q.cz, x * q.w / 2, y * q.h / 2, z * q.d / 2, x / q.w, y / q.h, z / q.d, lift);
+            float x = (float) (Math.sin(t) * Math.cos(f)), y = (float) Math.sin(f), z = (float) (-Math.cos(t) * Math.cos(f)), s = 1 - q.pear * y;
+            put(o, q.cx, q.cy, q.cz, x * s * q.w / 2, y * q.h / 2, z * s * q.d / 2, x / q.w / s, (y + (1 - y * y) * q.pear / s) / q.h, z / q.d / s, lift);
         } else if (q.shape == TUBE) {
             float[] r = ring(q, b); float sx = (float) Math.sin(t), cz = (float) -Math.cos(t);
             put(o, r[0] * q.sqx, b, r[2] * q.sqz, sx * r[3] * q.sqx, 0, cz * r[3] * q.sqz, sx / q.sqx, -r[4], cz / q.sqz, lift);
@@ -48,7 +48,7 @@ public final class Shapes {
     /** Inverse of surf for patches: is this point (part space) under the patch? */
     public static boolean under(Part q, Part patch, float x, float y, float z) {
         float a, b;
-        if (q.shape == BALL) { float X = (x - q.cx) / q.w, Y = (y - q.cy) / q.h, Z = (z - q.cz) / q.d; a = (float) Math.toDegrees(Math.atan2(X, -Z)); b = (float) Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, Y / Math.sqrt(X * X + Y * Y + Z * Z))))); }
+        if (q.shape == BALL) { float Y = (y - q.cy) / q.h, s = Math.max(0.2f, 1 - q.pear * Y * 2), X = (x - q.cx) / q.w / s, Z = (z - q.cz) / q.d / s; a = (float) Math.toDegrees(Math.atan2(X, -Z)); b = (float) Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, Y / Math.sqrt(X * X + Y * Y + Z * Z))))); }
         else if (q.shape == TUBE) { a = (float) Math.toDegrees(Math.atan2(x / q.sqx, -z / q.sqz)); b = y; }
         else { if (z > q.cz) return false; a = x; b = y; }
         float[] g = patch.geo; int n = g.length / 3;

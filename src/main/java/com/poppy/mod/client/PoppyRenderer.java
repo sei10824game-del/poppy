@@ -88,8 +88,9 @@ public class PoppyRenderer extends EntityRenderer<PoppyMob> {
         PoseStack.Pose pp = ps.last();
         int l = p.glow ? 0xF000F0 : light;
         boolean furry = n.fur != null && !p.glow && layers > 0; int rgb = coats != null && p.color == coats[0] ? coat : p.color;
-        n.lod[furry ? 1 : lod].emit(pp, skin, new Mesh.Look(p.mat, rgb, Mesh.BRIGHT[p.mat], lod < 2 ? n.spec : 0, n.specPow, n.rim, 0, 0), l, ov);
-        if (furry) n.fur.emit(pp, skin, new Mesh.Look((p.mat == 5 ? 2 : p.mat == 6 ? 3 : 1) * Mesh.COLS, rgb, 1.3f, 0, 1, n.rim, layers, n.furLen), l, ov);
+        n.lod[furry ? 1 : lod].emit(pp, skin, new Mesh.Look(Mesh.tileOf(p.mat), rgb, Mesh.BRIGHT[p.mat], lod < 2 ? n.spec : 0, n.specPow, n.rim, 0, 0), l, ov);
+        if (n.art[0] != null) n.art[lod].emit(pp, skin, new Mesh.Look(-1, 0xffffff, 1, lod < 2 ? n.spec : 0, n.specPow, n.rim, 0, 0), l, ov);
+        if (furry) n.fur.emit(pp, skin, new Mesh.Look(Mesh.furOf(p.mat), rgb, 1.3f, 0, 1, n.rim, layers, n.furLen), l, ov);
         if (n.halo && lod < 2) late.add(() -> halo(n, pp, buf, light));
         for (Rig.Node c : n.kids) draw(c, pose, ps, skin, buf, light, ov);
         ps.popPose();

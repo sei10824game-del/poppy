@@ -2,6 +2,7 @@ package com.poppy.mod.client;
 
 import com.poppy.mod.creature.CreatureDef;
 import com.poppy.mod.creature.CreatureDef.Part;
+import com.poppy.mod.creature.Faces;
 import com.poppy.mod.creature.Shapes;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
@@ -14,7 +15,7 @@ import java.util.*;
 public final class Rig {
     static final class Node {
         final Part p; Node parent; final List<Node> kids = new ArrayList<>();
-        final Mesh[] lod = new Mesh[3]; Mesh fur;
+        final Mesh[] lod = new Mesh[3], art = new Mesh[3]; Mesh fur;
         float r, furLen, spec, rim; int specPow = 1;
         float x0, y0, z0, x1, y1, z1;
         boolean eye, halo;
@@ -65,9 +66,13 @@ public final class Rig {
     }
 
     /** Near-view vertices (all fur layers) a creature may use; busier ones are baked again with coarser small parts and fur cages. */
-    private static final int CAP = 72_000;
-    private int thrift;
-    int cost() { int v = 0; for (Node n : by.values()) v += (n.fur == null ? n.lod[0].v.length : n.lod[1].v.length + n.fur.v.length * Mesh.SHELLS) / Mesh.S; return v; }
+    private static final int CAP = 110_000;
+    int thrift;
+    /** Vertices in the near view; of the parts swapped in and out by Part.when only the heavier set counts. */
+    int cost() {
+        int[] v = new int[3]; for (Node n : by.values()) v[n.p.when] += ((n.art[0] == null ? 0 : n.art[0].v.length) + (n.fur == null ? n.lod[0].v.length : n.lod[1].v.length + n.fur.v.length * Mesh.SHELLS)) / Mesh.S;
+        return v[0] + Math.max(v[1], v[2]);
+    }
 
     private static float top(Node n) { return corner(n, true); }
     private static float corner(Node n, boolean max) {
@@ -99,6 +104,9 @@ public final class Rig {
             case 2 -> n.rim = 0.45f;
             case 3 -> { n.spec = 0.38f; n.specPow = 32; }
             case 4 -> { n.spec = 0.5f; n.specPow = 16; }
+            case 7 -> { n.spec = 0.13f; n.specPow = 16; n.rim = 0.35f; }
+            case 9 -> n.rim = 0.4f;
+            case 8 -> { n.rim = 0.6f; n.furLen = Mth.clamp(min * 0.2f, 0.45f, 1.9f); }
             default -> { n.spec = wet ? 0.6f : 0.16f; n.specPow = wet ? 64 : 16; }
         }
         if (p.glow) { n.spec = 0; n.rim = 0; }
@@ -118,11 +126,11 @@ public final class Rig {
 
     /** detail 0..2 = near..far, 3 = the coarser cage that carries fur. */
     private Mesh mesh(Node n, int detail) {
-        Part p = n.p; float big = Math.max(p.w, Math.max(p.h, p.d)); int seed = Math.abs(p.name.hashCode() % 997), at = detail == 3 || detail == 0 && thrift > 0 && !p.name.matches("^(eye|pupil|iris).*") && big < height * 0.12f * thrift ? 1 : detail;
+        Part p = n.p; float big = Math.max(p.w, Math.max(p.h, p.d)); int seed = Math.abs(p.name.hashCode() % 997), at = detail == 3 || detail == 0 && thrift > 0 && p.art == null && !p.name.matches("^(eye|pupil|iris).*") && big < height * 0.12f * thrift ? 1 : detail;
         switch (p.shape) {
-            case Shapes.BALL: int[] k = big > 20 ? new int[]{6, 3, 2} : big > 9 ? new int[]{4, 3, 1} : big > 4 ? new int[]{3, 2, 1} : new int[]{2, 1, 1}; return Mesh.ball(p.cx, p.cy, p.cz, p.w, p.h, p.d, detail == 3 ? Math.max(2, Math.min(4, k[0]) - thrift) : k[at], seed, tile);
-            case Shapes.TUBE: return Mesh.tube(p.geo, p.sqx, p.sqz, p.flat, at, seed, tile);
-            case Shapes.PATCH: return Mesh.patch(n.parent.p, p.geo, p.cz, p.flat, at);
+            case Shapes.BALL: int[] k = p.art != null ? p.art.startsWith("head") ? n.kids.stream().filter(Rig::hollow).count() > 1 ? new int[]{14, 8, 3} : new int[]{8, 5, 2} : new int[]{5, 3, 1} : big > 20 ? new int[]{6, 3, 2} : big > 9 ? new int[]{4, 3, 1} : big > 4 ? new int[]{3, 2, 1} : new int[]{2, 1, 1}; Mesh ball = Mesh.ball(p.cx, p.cy, p.cz, p.w, p.h, p.d, detail == 3 ? Math.max(2, Math.min(4, k[0]) - thrift) : k[at], seed, tile).pear(p.cx, p.cy, p.cz, p.h, p.pear); for (Node c : n.kids) if (hollow(c)) ball.cut(p, c.p); return ball;
+            case Shapes.TUBE: return Mesh.tube(p.geo, p.sqx, p.sqz, p.flat, p.mat == 9, at, seed, tile);
+            case Shapes.PATCH: return Mesh.patch(n.parent.p, p.geo, p.cz, p.flat, at, hollow(n) ? p.bowl : 0);
             case Shapes.PRISM: return Mesh.prism(p.cx, p.cy, p.cz, p.d, p.flat, p.geo);
         }
         if (detail == 2) return Mesh.roundBox(p.cx - p.w / 2, p.cy - p.h / 2, p.cz - p.d / 2, p.cx + p.w / 2, p.cy + p.h / 2, p.cz + p.d / 2, 0, 0, 1e9f, seed, tile);
@@ -135,7 +143,7 @@ public final class Rig {
         List<Node> solid = new ArrayList<>();
         for (Node s : all) if (s != n && s.rest.transformPosition(new Vector3f(s.p.cx, s.p.cy, s.p.cz)).distance(c) < reach + radius(s)) solid.add(s);
         tile = Mesh.TILE * Mth.clamp(height / 64f, 0.3f, 1f); // small toys keep fine strands instead of coarse blocks
-        for (int i = 0; i < 3; i++) { n.lod[i] = mesh(n, i); occlude(n, n.lod[i], solid); }
+        for (int i = 0; i < 3; i++) { n.lod[i] = mesh(n, i); occlude(n, n.lod[i], solid); if (n.p.art != null) n.art[i] = n.lod[i].paint(n.p, Faces.rect(n.p.art)); }
         if (n.furLen <= 0) return;
         n.fur = mesh(n, 3);
         occlude(n, n.fur, solid);
@@ -157,11 +165,12 @@ public final class Rig {
         });
     }
 
+    private static boolean hollow(Node n) { return n.p.bowl > 0 && n.p.when == 0 && n.parent != null && n.parent.p.shape == Shapes.BALL; }
     private static float radius(Node n) { Part p = n.p; return Mth.sqrt(p.w * p.w + p.h * p.h + p.d * p.d) / 2 * n.rest.getScale(new Vector3f()).x; }
     private static boolean inside(Node s, Vector3f world, float grow) {
         Vector3f v = s.inv.transformPosition(world, new Vector3f()); Part p = s.p;
         if (Math.abs(v.x - p.cx) >= p.w / 2 + grow || Math.abs(v.y - p.cy) >= p.h / 2 + grow || Math.abs(v.z - p.cz) >= p.d / 2 + grow) return false;
-        if (p.shape == Shapes.BALL) { float x = (v.x - p.cx) / (p.w / 2 + grow), y = (v.y - p.cy) / (p.h / 2 + grow), z = (v.z - p.cz) / (p.d / 2 + grow); return x * x + y * y + z * z < 1; }
+        if (p.shape == Shapes.BALL) { float y = (v.y - p.cy) / (p.h / 2 + grow), w = 1 - p.pear * y, x = (v.x - p.cx) / (p.w / 2 + grow) / w, z = (v.z - p.cz) / (p.d / 2 + grow) / w; return x * x + y * y + z * z < 1; }
         if (p.shape != Shapes.TUBE) return true;
         float[] g = p.geo; float X = v.x / p.sqx, Z = v.z / p.sqz;
         for (int i = 0; i + 7 < g.length; i += 4) {
@@ -177,9 +186,9 @@ public final class Rig {
         Vector3f w = new Vector3f(), nn = new Vector3f(), t = new Vector3f();
         float unit = Math.max(0.5f, height / 45f);
         List<Node> near = new ArrayList<>();
-        for (Node s : solid) if (s != n) near.add(s);
+        for (Node s : solid) if (s != n && !(hollow(n) && s == n.parent)) near.add(s);
         for (int i = 0; i < m.v.length; i += Mesh.S) {
-            if (n.p.glow) continue;
+            if (n.p.glow) continue; float own = m.v[i + 8];
             n.rest.transformPosition(m.v[i], m.v[i + 1], m.v[i + 2], w); n.rest.transformDirection(m.v[i + 3], m.v[i + 4], m.v[i + 5], nn);
             float occ = 0;
             for (int k = 0; k < 3; k++) {
@@ -187,7 +196,7 @@ public final class Rig {
                 for (Node s : near) if (inside(s, t, 0)) { occ += wt; break; }
             }
             float up = nn.y / Math.max(1e-3f, nn.length()), hgt = Mth.clamp(w.y / Math.max(1, height), 0, 1);
-            m.v[i + 8] = (1 - occ) * (0.93f + 0.07f * up) * (0.86f + 0.14f * Mth.sqrt(hgt));
+            m.v[i + 8] = own * (1 - occ) * (0.93f + 0.07f * up) * (0.86f + 0.14f * Mth.sqrt(hgt));
         }
     }
 

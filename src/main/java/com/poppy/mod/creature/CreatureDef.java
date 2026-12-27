@@ -32,6 +32,12 @@ public final class CreatureDef {
         public boolean flat;
         /** 0 always shown, 1 only while calm, 2 only while hunting or attacking. */
         public int when;
+        /** Key of the painting (see Faces) that covers this part instead of its material tile. */
+        public String art;
+        /** Balls: how much wider the bottom is than the top (chubby cheeks; negative = egg with a narrow chin). */
+        public float pear;
+        /** Patches: depth px of a real hollow behind them; the parent ball gets a hole of the same outline (open mouths). Ignored on parts with `when`. */
+        public float bowl;
         Part(String n, String p, float px, float py, float pz, float w, float h, float d, float cx, float cy, float cz, int c) {
             name = n; parent = p; this.px = px; this.py = py; this.pz = pz; this.w = w; this.h = h; this.d = d; this.cx = cx; this.cy = cy; this.cz = cz; color = c;
         }
