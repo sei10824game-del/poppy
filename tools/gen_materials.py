@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generates textures/entity/skin_atlas.png (all surface materials + fur shells) and halo.png. Needs numpy + Pillow.
+"""Generates textures/entity/skin_atlas.png (all surface materials + fur shells), halo.png and the gas puffs textures/particle/mist_*.png. Needs numpy + Pillow.
 
-Atlas: 8 x 4 tiles of 128 texels; one tile spans 32 model px. Texture v grows with model height, so image row 0 = bottom.
+Atlas: 8 x 4 tiles of 256 texels; one tile spans 32 model px. Texture v grows with model height, so image row 0 = bottom.
 Row 0: base materials, index = CreatureDef.Part.mat (0 plain 1 fur 2 cloth 3 plastic 4 metal 5 shaggy fur 6 yarn).
 Rows 1-3: SHELLS fur layers each for fur, shaggy, yarn (layer 0 = nearest the skin); alpha = strand coverage.
 """
@@ -9,7 +9,7 @@ import os
 import numpy as np
 from PIL import Image
 
-N, SHELLS = 128, 6
+N, SHELLS, K = 256, 6, 2  # K = texels per 1/4 model px
 rng = np.random.default_rng(7)
 OUT = os.path.join(os.path.dirname(__file__), "../src/main/resources/assets/poppyplaytime/textures/entity")
 
@@ -21,7 +21,7 @@ def blur(a, sx, sy):
 
 
 def noise(sx, sy):
-    a = blur(rng.standard_normal((N, N)), sx, sy)
+    a = blur(rng.standard_normal((N, N)), sx * K, sy * K)
     return (a - a.mean()) / a.std()
 
 
@@ -47,8 +47,8 @@ def cloth():
 
 def plastic():
     a = 0.955 + 0.012 * noise(12, 12)
-    for _ in range(26):  # hairline scuffs
-        x, y, t, n = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(0, np.pi), rng.integers(6, 22)
+    for _ in range(40):  # hairline scuffs
+        x, y, t, n = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(0, np.pi), rng.integers(12, 44)
         for i in range(n):
             a[int(y + i * np.sin(t)) % N, int(x + i * np.cos(t)) % N] -= 0.045
     return band(a, 0, 1)
@@ -62,7 +62,7 @@ def metal():
 
 def yarn():
     """Knit: rows of V-shaped stitches."""
-    w, h = 8, 8
+    w, h = 8 * K, 8 * K
     u, v = (xx % w) / w - 0.5, ((yy - np.abs((xx % w) - w / 2 + 0.5) * 1.2) % h) / h - 0.5
     st = np.sqrt(np.clip(1 - (2 * v) ** 2, 0, 1)) * (1 - 0.55 * np.exp(-(u / 0.07) ** 2)) * (1 - 0.35 * np.exp(-((np.abs(u) - 0.5) / 0.08) ** 2))
     return band(0.6 + 0.38 * st + 0.02 * noise(0.6, 0.6), 0.45, 1)
@@ -81,7 +81,7 @@ def shells(count, radius, droop, curl, root):
             r = radius * (1 - t / length[i]) ** 0.6 if t < length[i] else 0
             if r < 0.42:
                 continue
-            x = px[i] + lean[i] * 2.2 * t * t + curl * np.sin(ph[i] + t * 5)
+            x = px[i] + lean[i] * 2.2 * K * t * t + curl * np.sin(ph[i] + t * 5)
             y = py[i] - droop * t ** 1.6 + curl * np.cos(ph[i] + t * 5)
             R = int(np.ceil(r))
             for oy in range(-R, R + 1):
@@ -105,7 +105,7 @@ def put(i, c, a=None):
 
 for i, t in enumerate([plain(), fur(5, 5, 0.035), cloth(), plastic(), metal(), fur(9, 7, 0.05), yarn()]):
     put(i, t)
-for row, args in ((1, (3000, 1.35, 5, 0, 0.74)), (2, (1700, 1.75, 10, 0, 0.62)), (3, (1500, 0.95, 1, 2.2, 0.84))):
+for row, args in ((1, (7600, 1.75, 10, 0, 0.74)), (2, (4600, 2.15, 20, 0, 0.62)), (3, (3400, 1.3, 2, 4.4, 0.84))):
     for k, (c, a) in enumerate(shells(*args)):
         put(row * 8 + k, c, a)
 Image.fromarray((atlas * 255).round().astype("uint8"), "RGBA").save(os.path.join(OUT, "skin_atlas.png"), optimize=True)
@@ -113,4 +113,12 @@ Image.fromarray((atlas * 255).round().astype("uint8"), "RGBA").save(os.path.join
 g = np.mgrid[0:32, 0:32] / 15.5 - 1
 h = np.clip(1 - np.hypot(*g), 0, 1) ** 2.2
 Image.fromarray(np.dstack([(h * 255).astype("uint8")] * 3 + [np.full((32, 32), 255, "uint8")]), "RGBA").save(os.path.join(OUT, "halo.png"))
+q = np.hypot(*(np.mgrid[0:64, 0:64] / 31.5 - 1))
+for i in range(4):  # gas puffs: billows = the brighter of several soft lumps, fading out towards the edge
+    lump = np.zeros((64, 64))
+    for _ in range(14):
+        a, r, w = rng.uniform(0, 6.28), rng.uniform(0, 17), rng.uniform(7, 14)
+        lump = np.maximum(lump, np.clip(1 - np.hypot(np.mgrid[0:64, 0:64][0] - 32 - r * np.sin(a), np.mgrid[0:64, 0:64][1] - 32 - r * np.cos(a)) / w, 0, 1) * rng.uniform(0.6, 1))
+    alpha = np.clip(lump ** 0.7 * (1.15 - q), 0, 1)
+    Image.fromarray(np.dstack([(200 + 55 * lump).astype("uint8")] * 3 + [(alpha * 255).astype("uint8")]), "RGBA").save(os.path.join(OUT, f"../particle/mist_{i}.png"))
 print("coverage per layer:", [[round(float(atlas[r * N:(r + 1) * N, k * N:(k + 1) * N, 3].mean()), 2) for k in range(SHELLS)] for r in (1, 2, 3)])

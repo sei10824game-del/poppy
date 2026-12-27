@@ -39,7 +39,7 @@ final class FKit {
     static void cloud(PoppyMob m, Vec3 at, int rgb, float radius, int dur, MobEffectInstance... fx) {
         if (lv(m) == null) return;
         AreaEffectCloud c = new AreaEffectCloud(m.level(), at.x, at.y, at.z);
-        c.setOwner(m); c.setRadius(radius); c.setDuration(dur); c.setRadiusPerTick(-radius / dur * 0.5f); c.setParticle(dust(rgb, 1.8f));
+        c.setOwner(m); c.setRadius(radius); c.setDuration(dur); c.setRadiusPerTick(-radius / dur * 0.5f); c.setParticle(new com.poppy.mod.entity.Mist(dust(rgb, 1).getColor(), 2f));
         for (MobEffectInstance f : fx) c.addEffect(f);
         m.level().addFreshEntity(c);
     }

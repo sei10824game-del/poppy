@@ -11,6 +11,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public final class ClientFx {
     private static float trauma, last;
 
+    public static void particles(net.minecraftforge.client.event.RegisterParticleProvidersEvent e) { e.registerSpriteSet(com.poppy.mod.Poppy.MIST.get(), s -> (o, l, x, y, z, dx, dy, dz) -> MistParticle.make(o, l, x, y, z, dx, dy, dz, s)); }
+
     static void shake(Vec3 at, float power, float range) {
         double d = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(at);
         if (d < range) trauma = Math.min(1, Math.max(trauma, power * (float) (1 - d / range)));

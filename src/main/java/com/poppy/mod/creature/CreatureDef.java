@@ -11,13 +11,11 @@ import java.util.List;
 public final class CreatureDef {
     public static final class Part {
         public final String name, parent;
-        public final float px, py, pz, w, h, d, cx, cy, cz;
+        public float px, py, pz, w, h, d, cx, cy, cz;
         public int color;
         public boolean glow;
         /** Surface material: 0 plain, 1 fur, 2 cloth, 3 plastic, 4 metal (procedural grayscale textures tinted by colour). */
         public int mat;
-        /** Optional hand-drawn overlay texture (decal/NAME.png) painted on this box's front face. */
-        public String decal;
         /** Fine-detail extra (shading band, tuft, digit): skipped for distant mobs. */
         public boolean detail;
         /** Rest rotation (radians) applied every frame under animation, so ears/limbs can sit splayed. */
@@ -26,6 +24,14 @@ public final class CreatureDef {
         public float scl;
         public float walkAmp, walkPhase, swayAmp, swaySpeed, swayPhase;
         public int swayAxis; // 0=x 1=y 2=z
+        /** See Shapes: box, ball (w,h,d = diameters), spline tubes (geo = x,y,z,radius rows, NaN row between tubes), patch on the parent (geo = a,top,bottom rows), prism (geo = x,y outline). */
+        public int shape;
+        public float[] geo;
+        /** Tube cross-section squash; open (flat) tube ends; fur length override (px, -1 = automatic). */
+        public float sqx = 1, sqz = 1, fur = -1;
+        public boolean flat;
+        /** 0 always shown, 1 only while calm, 2 only while hunting or attacking. */
+        public int when;
         Part(String n, String p, float px, float py, float pz, float w, float h, float d, float cx, float cy, float cz, int c) {
             name = n; parent = p; this.px = px; this.py = py; this.pz = pz; this.w = w; this.h = h; this.d = d; this.cx = cx; this.cy = cy; this.cz = cz; color = c;
         }
@@ -38,6 +44,8 @@ public final class CreatureDef {
     public boolean boss, fireImmune, noGravityFly;
     /** Walk-cycle character: stride speed and swing multipliers. */
     public float gaitSpeed = 1f, gaitAmp = 1f;
+    /** Fur colours handed out per individual; coats[0] is the one the parts are written in. */
+    public int[] coats;
     public final List<Part> parts = new ArrayList<>();
     public final List<AttackSpec> attacks = new ArrayList<>();
 
@@ -60,7 +68,6 @@ public final class CreatureDef {
         parts.add(new Part(name, parent, px, py, pz, w, h, d, cx, cy, cz, color)); return this;
     }
     private Part last() { return parts.get(parts.size() - 1); }
-    public CreatureDef decal(String n) { last().decal = n; return this; }
     public CreatureDef glow() { last().glow = true; return this; }
     /** Walk-cycle swing on last part (radians amp, phase offset e.g. PI for opposite leg). */
     public CreatureDef walk(float amp, float phase) { last().walkAmp = amp; last().walkPhase = phase; return this; }

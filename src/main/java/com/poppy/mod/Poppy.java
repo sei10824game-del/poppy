@@ -37,6 +37,8 @@ public class Poppy {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
+    public static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, ID);
+    public static final RegistryObject<net.minecraft.core.particles.ParticleType<net.minecraft.core.particles.DustParticleOptions>> MIST = PARTICLES.register("mist", com.poppy.mod.entity.Mist::type);
     public static final Map<String, RegistryObject<EntityType<PoppyMob>>> TYPES = new LinkedHashMap<>();
     public static final RegistryObject<EntityType<PoppyBolt>> BOLT = ENTITIES.register("bolt", () -> EntityType.Builder.<PoppyBolt>of(PoppyBolt::new, MobCategory.MISC).sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(2).build(ID + ":bolt"));
 
@@ -54,7 +56,7 @@ public class Poppy {
 
     public Poppy() {
         var bus = FMLJavaModLoadingContext.get().getModEventBus();
-        ENTITIES.register(bus); ITEMS.register(bus); TABS.register(bus);
+        ENTITIES.register(bus); ITEMS.register(bus); TABS.register(bus); PARTICLES.register(bus);
         bus.addListener(Poppy::attrs); bus.addListener(Poppy::placements); bus.addListener(PoppyData::gather);
         MinecraftForge.EVENT_BUS.register(Poppy.class);
     }
@@ -76,6 +78,7 @@ public class Poppy {
     public static class Client {
         static { MinecraftForge.EVENT_BUS.register(com.poppy.mod.client.ClientFx.class); if (System.getProperty("poppy.shot") != null) MinecraftForge.EVENT_BUS.register(new com.poppy.mod.client.DevShot()); }
         @SubscribeEvent public static void setup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) { com.poppy.mod.client.Rig.prebake(); }
+        @SubscribeEvent public static void particles(net.minecraftforge.client.event.RegisterParticleProvidersEvent e) { com.poppy.mod.client.ClientFx.particles(e); }
         @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
             for (var t : TYPES.values()) e.registerEntityRenderer(t.get(), PoppyRenderer::new);
             e.registerEntityRenderer(BOLT.get(), BoltRenderer::new);

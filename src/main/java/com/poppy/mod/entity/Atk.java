@@ -53,10 +53,10 @@ public enum Atk {
                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1)); e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0)); e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0)); } }
                 if (t >= hit && t < hit + strike && t % 2 == 0) { Vec3 o = m.getEyePosition().add(look.scale(1.0 + (t - hit) * 0.5)); lv.sendParticles(ParticleTypes.SONIC_BOOM, o.x, o.y, o.z, 1, 0, 0, 0, 0); } }
             case GAS -> { if (t == hit) { m.playSound(SoundEvents.FIRECHARGE_USE, 2f, 0.5f); AreaEffectCloud c = new AreaEffectCloud(lv, m.getX() + look.x * 2.5, m.getY(), m.getZ() + look.z * 2.5);
-                c.setOwner(m); c.setRadius(3.5f); c.setDuration(180); c.setRadiusPerTick(-0.004f); c.setParticle(new DustParticleOptions(new Vector3f(0.85f, 0.05f, 0.1f), 2.2f));
+                c.setOwner(m); c.setRadius(3.5f); c.setDuration(180); c.setRadiusPerTick(-0.004f); c.setParticle(new Mist(new Vector3f(0.85f, 0.05f, 0.1f), 2.2f));
                 c.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 140, 0)); c.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1)); c.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 140, 0));
                 if (s.n() > 0) c.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0)); lv.addFreshEntity(c); }
-                if (t >= hit && t < hit + strike) { Vec3 o = m.getEyePosition().add(look.scale(1.2)); lv.sendParticles(new DustParticleOptions(new Vector3f(0.85f, 0.05f, 0.1f), 2f), o.x, o.y - 0.2, o.z, 6, 0.3, 0.2, 0.3, 0.05); } }
+                if (t >= hit && t < hit + strike) { Vec3 o = m.getEyePosition().add(look.scale(1.2)); lv.sendParticles(new Mist(new Vector3f(0.85f, 0.05f, 0.1f), 2f), o.x, o.y - m.getBbHeight() * 0.16, o.z, 6, 0.3, 0.2, 0.3, 0.05); } }
             case WHIP -> { if (t == hit) { sound(m, 1); Vec3 a = m.getEyePosition().subtract(0, 0.4, 0); Vec3 b = a.add(Fx.aim(m).scale(s.reach()));
                 for (int i = 0; i <= 12; i++) { Vec3 p = a.lerp(b, i / 12.0); lv.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0); }
                 for (LivingEntity e : Fx.line(m, a, b, 1.1)) { Fx.hit(m, e, s.dmg(), 0.3f, look); e.setDeltaMovement(m.position().subtract(e.position()).normalize().scale(0.9).add(0, 0.25, 0)); e.hurtMarked = true; } } }

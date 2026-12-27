@@ -47,8 +47,8 @@ public final class Anim {
         for (Rig.Arm r : rig.arms) {
             float[] a = p.g(r.name); boolean own = rig.by.get(r.name).p.walkAmp != 0;
             float sw = own ? 0 : Mth.cos(ph + (r.side < 0 ? P : 0)) * gait * 0.95f * (1 - 0.4f * reach);
-            a[0] += sw + reach * 0.9f; a[2] += r.side * (0.05f + 0.1f * run + 0.05f * reach) + air * r.side * 0.5f;
-            if (r.fore != null) p.g(r.fore)[0] += rig.biped ? 0.12f + 0.55f * run + 0.5f * reach + Math.max(0, sw) * 0.6f : 0;
+            a[0] += sw + reach * 0.75f; a[1] -= r.side * 0.6f * reach; /* a raised arm opens outwards about y; z would fold it over the face */ a[2] += r.side * (0.05f + 0.1f * run) * (1 - reach) + air * r.side * 0.5f;
+            if (r.fore != null) p.g(r.fore)[0] += rig.biped ? 0.12f + 0.55f * run + 0.2f * reach + Math.max(0, sw) * 0.6f : 0;
         }
 
         float w = 0, st = 0, r = 0; int at = e.atk() < d.attacks.size() ? e.atk() : -1;

@@ -5,3 +5,4 @@ run/
 .idea/
 .claude/
 tools/qa/new/
+logs/
