@@ -99,6 +99,18 @@ public class PoppyMob extends Monster {
     public int atkTick() { return entityData.get(ATK_T); }
     public boolean attacking() { return atk() >= 0; }
 
+    /** ATK value of a creature standing dead still because it is being watched. */
+    private static final int STATUE = -2;
+    public boolean statue() { return atk() == STATUE; }
+    public void freeze(boolean on) { if (!attacking() && statue() != on) entityData.set(ATK, on ? STATUE : -1); }
+    /** Client: ticks spent as a statue, taken out of every animation clock. */
+    public int held;
+    /** Miss Delight only moves while the player looks away (glass in between does not count, as in the game). A fresh wound or arm's reach breaks it, or she would be a free kill. */
+    public boolean watchedBy(LivingEntity t) {
+        if (!def.id.endsWith("miss_delight") || !(t instanceof Player) || attacking() || distanceTo(t) < 3.5 || getLastHurtByMob() != null && tickCount - getLastHurtByMobTimestamp() < 60) return false;
+        return t.getViewVector(1).dot(getEyePosition().subtract(t.getEyePosition()).normalize()) > 0.5 && t.hasLineOfSight(this);
+    }
+
     public void startAttack(int i) {
         entityData.set(ATK, i); atkT = 0; entityData.set(ATK_T, 0); hitOnce.clear(); holdTicks = 0; grabbed = null;
         AttackSpec s = def.attacks.get(i); cd[i] = s.cd(); s.kind().tick(this, s, 0);
@@ -138,7 +150,7 @@ public class PoppyMob extends Monster {
                 if (tickCount % 6 == 0) ((net.minecraft.server.level.ServerLevel) level()).sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, getX(), getY() + getBbHeight() * 0.7, getZ(), 2, getBbWidth() * 0.3, getBbHeight() * 0.15, getBbWidth() * 0.3, 0.01);
             }
         }
-        if (level().isClientSide) return;
+        if (level().isClientSide) { if (statue()) held++; return; }
         for (int i = 0; i < cd.length; i++) if (cd[i] > 0) cd[i]--;
         if (gcd > 0) gcd--;
         int a = atk();

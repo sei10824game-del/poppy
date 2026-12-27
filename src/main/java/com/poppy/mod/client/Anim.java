@@ -39,15 +39,21 @@ public final class Anim {
             p.g(l.name)[0] += th + knee * 0.45f;
             if (l.shin != null) p.g(l.shin)[0] -= knee; else p.g(l.name)[4] += lift * A * l.len * 0.3f;
             if (l.foot != null) p.g(l.foot)[0] -= (th - knee * 0.55f) * 0.6f;
+            if (d.crouch * chase > 0) { // spider crouch: knees up past the body, shins planted wide
+                float c = d.crouch * chase * (l.name.endsWith("L") ? -1 : 1); String low = l.name.replace("arm", "fore").replace("leg", "shin"), end = l.name.replace("arm", "hand").replace("leg", "foot");
+                p.g(l.name)[2] += 0.6f * c; if (p.has(low)) p.g(low)[2] += 0.12f * c; if (p.has(end)) p.g(end)[2] -= 0.72f * c;
+                if (l.name.startsWith("arm")) p.g(l.name)[0] += d.hunch * chase; // the trunk pitches forward, its limbs stay upright
+            }
         }
+        if (d.crouch * chase > 0 && p.has("neck")) { p.g("neck")[0] -= 1.05f * d.crouch * chase; p.g("head")[0] += 0.95f * d.crouch * chase; }
         for (CreatureDef.Part n : d.parts) if (n.walkAmp != 0 && rig.legs.stream().noneMatch(l -> l.name.equals(n.name))) p.g(n.name)[0] += Mth.cos(ph + n.walkPhase) * n.walkAmp * gait;
 
         // arms counter-swing with a trailing, bent elbow; hunters carry them forward
-        float reach = rig.biped && d.h >= 1.5f ? chase * (0.35f + 0.35f * run) : 0;
+        float reach = rig.biped && d.h >= 1.5f ? chase * (0.35f + 0.35f * run) * d.carry : 0, wide = d.spread * Math.max(chase, Math.min(1, gait * 3)), back = d.sweep * run;
         for (Rig.Arm r : rig.arms) {
             float[] a = p.g(r.name); boolean own = rig.by.get(r.name).p.walkAmp != 0;
             float sw = own ? 0 : Mth.cos(ph + (r.side < 0 ? P : 0)) * gait * 0.95f * (1 - 0.4f * reach);
-            a[0] += sw + reach * 0.75f; a[1] -= r.side * 0.6f * reach; /* a raised arm opens outwards about y; z would fold it over the face */ a[2] += r.side * (0.05f + 0.1f * run) * (1 - reach) + air * r.side * 0.5f;
+            a[0] += sw + reach * 0.75f - back; a[1] -= r.side * 0.6f * reach; /* a raised arm opens outwards about y; z would fold it over the face */ a[2] += r.side * (0.05f + 0.1f * run) * (1 - reach) + r.side * wide + air * r.side * 0.5f;
             if (r.fore != null) p.g(r.fore)[0] += rig.biped ? 0.12f + 0.55f * run + 0.2f * reach + Math.max(0, sw) * 0.6f : 0;
         }
 
@@ -56,9 +62,9 @@ public final class Anim {
         String trunk = p.has("body") ? "body" : null;
         if (trunk != null) {
             float[] b = p.g(trunk);
-            b[0] += -gait * 0.10f - chase * (0.05f + 0.13f * move) * two + Motion.at(mo.lean, pt) + Motion.at(mo.gx, pt) + s2 * gait * 0.03f;
-            b[1] += s1 * gait * 0.16f * two; b[2] += Mth.cos(ph) * gait * 0.09f * two + Motion.at(mo.bank, pt) + Motion.at(mo.gz, pt);
-            b[3] += Mth.cos(ph) * gait * size * 0.05f * two + (rig.biped && dead == 0 ? Mth.sin(age * 0.035f) * size * 0.012f * calm : 0);
+            b[0] += -gait * 0.10f - chase * ((0.05f + 0.13f * move) * two + d.hunch) + Motion.at(mo.lean, pt) + Motion.at(mo.gx, pt) + s2 * gait * 0.03f;
+            b[1] += s1 * gait * 0.16f * two; b[2] += Mth.cos(ph) * gait * 0.09f * two * d.waddle + Motion.at(mo.bank, pt) + Motion.at(mo.gz, pt);
+            b[3] += Mth.cos(ph) * gait * size * 0.05f * two * d.waddle + (rig.biped && dead == 0 ? Mth.sin(age * 0.035f) * size * 0.012f * calm : 0);
             float br = dead > 0 ? 0 : Mth.sin(age * (0.09f + 0.12f * chase)) * (0.012f + 0.008f * chase);
             b[7] *= 1 + br + squash; b[6] *= 1 + br * 0.6f - squash * 0.5f; b[8] *= 1 + br * 0.6f - squash * 0.5f;
             b[1] += -headYaw * Mth.DEG_TO_RAD * 0.18f * two;
@@ -66,8 +72,8 @@ public final class Anim {
         if (p.has("head")) {
             float[] h = p.g("head"); float share = trunk == null ? 1 : 1 - 0.18f * two;
             h[1] += -headYaw * Mth.DEG_TO_RAD * share + Motion.at(mo.lookY, pt) - s1 * gait * 0.14f * two;
-            h[0] += -headPitch * Mth.DEG_TO_RAD + Motion.at(mo.lookX, pt) + gait * 0.07f + chase * (0.04f + 0.1f * move) * two + Motion.at(mo.gx, pt) * 0.8f - s2 * gait * 0.025f;
-            h[2] += -Mth.cos(ph) * gait * 0.06f * two + Motion.at(mo.gz, pt) * 1.2f;
+            h[0] += -headPitch * Mth.DEG_TO_RAD + Motion.at(mo.lookX, pt) + gait * 0.07f + chase * ((0.04f + 0.1f * move) * two + d.hunch * 0.9f) + Motion.at(mo.gx, pt) * 0.8f - s2 * gait * 0.025f;
+            h[2] += -Mth.cos(ph) * gait * 0.06f * two * d.waddle + Motion.at(mo.gz, pt) * 1.2f;
         }
         for (int i = 0; i < rig.chain.size(); i++) p.g(rig.chain.get(i))[1] += Mth.sin(ph * 0.5f - i * 0.9f) * (0.05f + gait * 0.28f) * (dead > 0 ? 0 : 1);
 
@@ -91,7 +97,7 @@ public final class Anim {
     }
     /** Share of the stride a foot spends on the ground: long when walking, short when running. */
     static float duty(float run) { return 0.62f - 0.2f * run; }
-    static boolean blinking(PoppyMob e) { return !STILL && (e.tickCount + e.getId() * 13) % 90 < 4; }
+    static boolean blinking(PoppyMob e) { return !STILL && (e.tickCount - e.held + e.getId() * 13) % 90 < 4; }
 
     /** Knees give way and the limbs go slack; PoppyRenderer topples the whole model on top of this. */
     private static void die(Pose p, Rig rig, float t) {

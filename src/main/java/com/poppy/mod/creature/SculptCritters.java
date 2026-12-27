@@ -37,15 +37,15 @@ final class SculptCritters {
     static S wound(S s, String n, String par, float a, float b, float ra, float rb) {
         float y = rb * 0.9f, x = ra; // ragged slash: dark hole, pale torn edge, strands of flesh across it
         return s.m(S.FELT).skin(n, par, 0x2a0d10, a - x, b + y * 0.2f, b - y * 0.1f, a - x * 0.6f, b + y * 0.9f, b - y * 0.5f, a - x * 0.2f, b + y * 0.5f, b - y, a + x * 0.25f, b + y, b - y * 0.6f, a + x * 0.6f, b + y * 0.4f, b - y * 0.8f, a + x, b + y * 0.1f, b - y * 0.2f)
-            .cord(n + "e", par, 0xb98f82, 0.28f, a - x, b, a - x * 0.6f, b + y * 0.95f, a - x * 0.2f, b + y * 0.55f, a + x * 0.25f, b + y, a + x * 0.6f, b + y * 0.45f, a + x, b, a + x * 0.6f, b - y * 0.8f, a + x * 0.25f, b - y * 0.6f, a - x * 0.2f, b - y, a - x * 0.6f, b - y * 0.5f, a - x, b).det()
-            .cord(n + "f", par, 0x8c3b3a, 0.34f, a - x * 0.5f, b + y * 0.7f, a - x * 0.4f, b - y * 0.5f, N, N, a, b + y * 0.6f, a + x * 0.05f, b - y * 0.7f, N, N, a + x * 0.45f, b + y * 0.6f, a + x * 0.4f, b - y * 0.6f).det();
+            .cord(n + "e", par, 0x54241f, 0.3f, a - x, b, a - x * 0.6f, b + y * 0.95f, a - x * 0.2f, b + y * 0.55f, a + x * 0.25f, b + y, a + x * 0.6f, b + y * 0.45f, a + x, b, a + x * 0.6f, b - y * 0.8f, a + x * 0.25f, b - y * 0.6f, a - x * 0.2f, b - y, a - x * 0.6f, b - y * 0.5f, a - x, b).det()
+            .cord(n + "f", par, 0x7a3040, 0.3f, a - x * 0.5f, b + y * 0.7f, a - x * 0.4f, b - y * 0.5f, N, N, a, b + y * 0.6f, a + x * 0.05f, b - y * 0.7f, N, N, a + x * 0.45f, b + y * 0.6f, a + x * 0.4f, b - y * 0.6f).det();
     }
     /** Ruined look: empty sockets, one button eye dangling by a thread, rips all over. */
     static S ruin(S s) {
         s.m(S.FELT).spot("socket#", "head", 0x050304, 20, 28, 10, 10).cord("socketRim#", "head", 0x4a211e, 0.4f, 10, 28, 13, 35.5f, 20, 38.5f, 27, 35.5f, 30, 28, 27, 20.5f, 20, 17.5f, 13, 20.5f, 10, 28).m(S.PLASTIC);
         s.tube("hangThread", "head", 0, 0, 0, 0x2a2420, 0, 0, 0, 0.22f, 0.4f, -2.5f, -1.4f, 0.22f, 0.2f, -7, -1.6f, 0.22f).on(20, 27, 0.2f).rot(0, 0, 0)
-         .ball("hangEye", "hangThread", 0.2f, -9.5f, -1.8f, 3.7f, 3.8f, 2.2f, 0x201d20).ball("glintHang", "hangEye", 1, 1.4f, -1.8f, 0.6f, 0.6f, 0.4f, 0xb8b8c0).m(S.FELT);
-        wound(s, "ripHead", "head", -38, 50, 13, 9); wound(s, "ripJaw", "head", 74, -14, 7, 12); wound(s, "ripBelly", "body", -34, 9, 17, 4); wound(s, "ripSide", "body", 58, 15, 14, 2.5f);
+         .ball("hangEye", "hangThread", 0.2f, -8.6f, -2f, 4.6f, 4.7f, 2.4f, 0x201d20).ball("glintHang", "hangEye", 1, 1.4f, -1.8f, 0.6f, 0.6f, 0.4f, 0xb8b8c0).m(S.FELT);
+        wound(s, "ripHead", "head", -38, 50, 13, 9); wound(s, "ripJaw", "head", 74, -14, 7, 12); wound(s, "ripBelly", "body", -22, 9, 27, 4.6f); wound(s, "ripSide", "body", 58, 15, 14, 2.5f);
         wound(s, "ripLeg", "shinR", 12, -2, 30, 2.4f); wound(s, "ripThigh", "legL", -20, -4, 32, 2); return wound(s, "ripArm", "foreL", -10, -2, 36, 2);
     }
 
@@ -172,10 +172,10 @@ final class SculptCritters {
     static {
         c("bubba_bubbaphant", 86, 0x5cc4d8, 0x3a8fd0, 0x5cc4d8, 0, s -> bubba(s)); c("mini_plush", 92, 0x6a45ad, 0x5a3aa0, 0x6a45ad, 0, s -> cat(s)); c("mini_bubba", 86, 0x5cc4d8, 0x3a8fd0, 0x5cc4d8, 0, s -> bubba(s));
         c("pickypiggy", 88, 0xe77bb0, 0xe0448f, 0xe77bb0, 0, s -> picky(s)); c("craftycorn", 92, 0xe9e6e4, 0x7fd6c6, 0xe9e6e4, 0, s -> crafty(s));
-        c("dogday", 84, 0xd9702a, 0xb23a1c, 0xeaa63a, 0xeab24a, s -> dog(s)); c("hoppy_hopscotch", 100, 0x6cc644, 0x2f9e35, 0x6cc644, 0, s -> hoppy(s, false));
+        c("dogday", 84, 0xe07a22, 0xb8381a, 0xf0c41e, 0xf0c41e, s -> dog(s)); c("hoppy_hopscotch", 100, 0x6cc644, 0x2f9e35, 0x6cc644, 0, s -> hoppy(s, false));
         c("bobby_bearhug", 86, 0xc4202a, 0xe87f86, 0xc4202a, 0xe0707a, s -> bobby(s)); c("kickin_chicken", 86, 0xecd558, 0xecd558, 0xecd558, 0, s -> { kickin(s); feet(s, 0xf08c4a); });
         c("nightmare_bubba", 86, 0x4fc0dc, 0x3a8fd0, 0x4fc0dc, 0, s -> tear(bubba(s))); c("nightmare_pickypiggy", 88, 0xe06aae, 0xd8348c, 0xe06aae, 0, s -> tear(picky(s))); c("nightmare_craftycorn", 92, 0xd9d6d4, 0x6cc8b8, 0xd9d6d4, 0, s -> tear(crafty(s)));
-        c("nightmare_dogday", 84, 0x8f5226, 0x5e2a18, 0xb58a3c, 0xa07434, s -> belts(tear(dog(s)))); c("nightmare_hoppy", 100, 0x4fb82e, 0x238a2a, 0x4fb82e, 0, s -> tear(hoppy(s, true))); c("nightmare_bobby", 86, 0xa81a24, 0xc8666e, 0xa81a24, 0xc05a64, s -> tear(bobby(s)));
+        c("nightmare_dogday", 84, 0xc8641c, 0xa03218, 0xe0b818, 0xd8ae18, s -> { belts(tear(dog(s))); wound(s, "ripEar", "earL", -8, -8, 40, 4); wound(s, "ripEarB", "earR", 10, -13, 40, 3.4f); }); c("nightmare_hoppy", 100, 0x4fb82e, 0x238a2a, 0x4fb82e, 0, s -> tear(hoppy(s, true))); c("nightmare_bobby", 86, 0xb81c26, 0xd8707a, 0xb81c26, 0xc85a66, s -> { tear(bobby(s)); s.d.parts.removeIf(p -> p.name.equals("earInR")); s.get("earR").h *= 0.62f; wound(s, "ripEar", "earR", 0, 40, 60, 40); });
         c("nightmare_kickin", 86, 0xdcbc22, 0xdcbc22, 0xdcbc22, 0, s -> { tear(kickin(s)); feet(s, 0xe07a30); });
         c("allister_gator", 86, 0x8cc63a, 0x4f7f24, 0x9ad048, 0xb8d86a, s -> allister(s)); c("maggie_mako", 88, 0x2fa8b0, 0x1c7f84, 0x3fb8c0, 0xdcdcd4, s -> maggie(s)); c("rabie_baby", 98, 0xdcb0de, 0x9a2c98, 0xdcb0de, 0xeed8ee, s -> rabie(s));
         c("baba_chops", 92, 0xe2d6cc, 0xe2d6cc, 0xe2d6cc, 0, s -> { baba(s); for (String n : new String[]{"body", "legL", "legR", "shinL", "shinR", "armL", "armR", "foreL", "foreR"}) s.get(n).color = 0x2c2a2e; });

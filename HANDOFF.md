@@ -7,7 +7,7 @@
 git clone https://github.com/sei10824game-del/poppy && cd poppy && git checkout claude/admiring-rubin-3jkkb7
 ./gradlew build            # Windows: gradlew.bat build  (Java 17)
 ```
-- 起動確認: `./gradlew runClient`。データ生成: `./gradlew runData`。ゲームテスト: `./gradlew runGameTestServer` (最後に `All 1 required tests passed`)。
+- 起動確認: `./gradlew runClient`。データ生成: `./gradlew runData`。ゲームテスト: `./gradlew runGameTestServer` (最後に `All 2 required tests passed`)。
 - 撮影/回帰テスト (`tools/shot.sh`, `tools/qa.sh`) は Linux + Xvfb 前提。Windows では runClient で目視。
 
 ## 現状 (72体 + Huggy)
@@ -16,13 +16,9 @@ git clone https://github.com/sei10824game-del/poppy && cd poppy && git checkout 
 - 見た目確認の基準画像: `tools/qa/baseline/` (描画刷新後に取り直し済み)。`tools/qa.sh` 1回の起動で全キャラを比較。
 
 ## 未完・要確認
-1. **動きの参考映像が未確認**: YouTube/ニコニコの動画本体はクラウド環境から取得不可(YouTubeはBot判定、ニコニコは403)。archive.org は取得可だが原作の動きの映像なし。ローカルPCのブラウザで次の動画を見て、歩き・追跡・攻撃の姿勢をスクショ→`wip/Canon7.java` の振り付け、`wip/Canon.java` の `balance()` (gaitSpeed/gaitAmp) を調整する:
-   - Huggy 追跡: https://www.youtube.com/watch?v=TDjEpWobn9k , https://www.youtube.com/watch?v=fISBQnXLYVg
-   - Mommy Long Legs ボス戦: https://www.youtube.com/watch?v=o8nlq5KGuu4
-   - Nightmare Critters ジャンプスケア: https://www.youtube.com/watch?v=257tTExpozU
-   - 全ボス(Ch2): https://www.youtube.com/watch?v=HnW6BRG2xxc
+1. 動きの参考: 公式の動画 GIF が Wiki に 45 本以上ある(`api.php?action=query&list=allimages&aiprop=url&aimime=image/gif` で検索、`static.wikia.nocookie.net` から取得可)。これを見て追跡の姿勢を調整済み(`Canon.balance()` の `waddle/spread/sweep/carry/crouch/hunch`)。YouTube 本体は引き続きクラウドから取得不可なので、長い戦闘場面の動きは未照合。
 2. ゲーム内プレイ未確認: 体力/攻撃力、ドロップ量、揺れの振れ幅、出現演出、夜限定スポーン。
-3. 公式画像がないもの: Mama Long Legs (Mommy を元に創作)、`mini_*` の一部、`nightmare_*` のうち Critters 以外。原作資料が出たら `wip/Sculpt*.java` を直す。
+3. 原作に存在しないもの(創作): `mama_long_legs`(原作の家族は Mommy / Daddy / Baby の 3 人)、`mini_prototype`、`mini_doughman`。ナイトメア形態が原作にあるのは Huggy と CatNap だけで、他の `nightmare_*` は原作の「怒り」「破損」「Ruined」の画像を基にし、目は原作に合わせて黒い空洞か白い点にしている。
 4. 重いキャラ(Yarnaby、Prototype、Miss Delight)は至近距離で 1 体あたり描画 2〜3ms (クラウドの CPU で計測)。実機で重ければ `Rig.CAP` を下げる。
 5. 原作の声は未収録(バニラ音の流用)。音声ファイルがあれば `PoppyMob` の getAmbient/Hurt/Death を差し替え。
 

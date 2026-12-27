@@ -17,10 +17,12 @@ public class PoppyAttackGoal extends Goal {
 
     @Override public boolean canUse() { LivingEntity t = m.getTarget(); return t != null && t.isAlive(); }
     @Override public boolean canContinueToUse() { return m.attacking() || canUse(); }
-    @Override public void stop() { if (m.attacking()) m.endAttack(); m.getNavigation().stop(); }
+    @Override public void stop() { if (m.attacking()) m.endAttack(); m.freeze(false); m.getNavigation().stop(); }
 
     @Override public void tick() {
         LivingEntity t = m.getTarget();
+        boolean seen = t != null && m.watchedBy(t); m.freeze(seen);
+        if (seen) { m.getNavigation().stop(); return; }
         if (t != null) {
             m.getLookControl().setLookAt(t, 40f, 40f);
             double dx = t.getX() - m.getX(), dz = t.getZ() - m.getZ();

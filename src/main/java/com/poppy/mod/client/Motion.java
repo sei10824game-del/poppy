@@ -32,6 +32,7 @@ final class Motion {
     static Motion of(PoppyMob e, Rig r) {
         Motion m = (Motion) e.clientMotion;
         if (m == null) { e.clientMotion = m = new Motion(r); m.lx = e.getX(); m.ly = e.getY(); m.lz = e.getZ(); m.lastYaw = e.yBodyRot; m.tick = e.tickCount; m.phase[0] = m.phase[1] = FAKE != 0 ? 0 : e.getId() * 1.7f; }
+        if (e.statue()) { m.tick = e.tickCount; m.lx = e.getX(); m.ly = e.getY(); m.lz = e.getZ(); return m; }
         for (int i = 0; m.tick < e.tickCount && i < 3; i++) { m.step(e); m.tick = i == 2 ? e.tickCount : m.tick + 1; }
         return m;
     }

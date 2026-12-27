@@ -44,6 +44,8 @@ public final class CreatureDef {
     public boolean boss, fireImmune, noGravityFly;
     /** Walk-cycle character: stride speed and swing multipliers. */
     public float gaitSpeed = 1f, gaitAmp = 1f;
+    /** Side-to-side roll, how far the arms stand out while moving, arms swept back at a run, hunting arms held forward (0 = hanging), spider crouch and stooped trunk while hunting. */
+    public float waddle = 1f, spread, sweep, carry = 1f, crouch, hunch;
     /** Fur colours handed out per individual; coats[0] is the one the parts are written in. */
     public int[] coats;
     public final List<Part> parts = new ArrayList<>();

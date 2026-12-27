@@ -34,8 +34,13 @@ final class Canon {
         if (d.id.equals("the_prototype") || d.id.equals("nightmare_prototype") || d.id.equals("mama_long_legs") || d.id.equals("mommy_long_legs")) d.boss();
         // gait character
         switch (d.id) {
-            case "huggy_wuggy", "kissy_missy", "nightmare_huggy", "nightmare_kissy_missy", "giant_kissy" -> { d.gaitSpeed = 0.7f; d.gaitAmp = 1.35f; }
-            case "mommy_long_legs", "mama_long_legs", "nightmare_mommy", "daddy_long_legs", "mini_mommy" -> { d.gaitSpeed = 1.25f; d.gaitAmp = 1.3f; }
+            case "huggy_wuggy", "kissy_missy", "nightmare_huggy", "nightmare_kissy_missy", "giant_kissy" -> { d.gaitSpeed = 0.7f; d.gaitAmp = 1.35f; d.carry = 0.45f; d.waddle = 1.4f; d.hunch = 0.32f; }
+            case "mommy_long_legs", "mama_long_legs", "nightmare_mommy", "daddy_long_legs" -> { d.gaitSpeed = 1.25f; d.gaitAmp = 1.3f; d.crouch = 1; d.hunch = 1.1f; } // abdomen high at the back, chest level, head hanging in front
+            case "mini_mommy" -> { d.waddle = 1.8f; d.spread = 0.4f; }
+            case "boxy_boo", "mini_boxy_boo", "nightmare_boxy_boo" -> { d.waddle = 2.2f; d.spread = 0.85f; d.carry = 0.6f; } // bounds along on springs, arms flung wide
+            case "doey_the_doughman", "mini_doey", "mini_doughman" -> { d.gaitSpeed = 0.75f; d.waddle = 2.8f; d.spread = 0.35f; d.carry = 0.3f; } // heavy sideways waddle
+            case "lily_lovebraids" -> { d.spread = 0.55f; d.sweep = 0.9f; d.carry = 0; d.hunch = 0.3f; } // arms out at a walk, swept back at a run
+            case "miss_delight", "nightmare_miss_delight" -> { d.gaitSpeed = 0.8f; d.carry = 0.35f; d.waddle = 1.5f; } // slow stride, Barb held low
             case "the_prototype", "nightmare_prototype", "mini_prototype" -> { d.gaitSpeed = 1.5f; d.gaitAmp = 0.8f; }
             case "catnap", "nightmare_catnap" -> { d.gaitSpeed = 0.8f; d.gaitAmp = 1.2f; }
             case "bron", "giant_bron", "pianosaurus" -> { d.gaitSpeed = 0.65f; d.gaitAmp = 1.2f; }
@@ -45,7 +50,7 @@ final class Canon {
 
     static void apply(CreatureDef d) {
         Float hs = SIZE.get(d.id);
-        if (hs != null) { float r = hs / d.h; d.size(Math.max(0.45f, d.w * r), hs); }
+        if (hs != null) { float r = hs / d.h; d.size(net.minecraft.util.Mth.clamp(d.w * r, 0.45f, hs * (d.id.matches(".*(pj|yarnaby).*|bubby_chumz|candy_cat") ? 1.2f : 0.6f)), hs); } // a hitbox wider than the body cannot walk through anything
         balance(d);
         d.parts.clear(); Sculpt.MAP.get(d.id).accept(d);
         alive(d); retarget(d); Canon3.apply(d); check(d);

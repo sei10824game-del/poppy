@@ -42,12 +42,13 @@ public class PoppyRenderer extends EntityRenderer<PoppyMob> {
 
     @Override public void render(PoppyMob e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
         CreatureDef d = e.def; Rig rig = Rig.of(d); Motion mo = Motion.of(e, rig);
+        if (e.statue()) pt = 1;
         ps.pushPose();
         float dead = e.deathTime > 0 ? Mth.clamp((e.deathTime + pt - 1) / Anim.DEATH, 0, 1) : 0;
         shadowRadius = d.w * 0.6f * (1 - 0.5f * dead);
         ps.mulPose(Axis.YP.rotationDegrees(180f - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot)));
         if (dead > 0) topple(ps, d, rig.biped, dead);
-        float age = e.tickCount + pt, born = age / 14f;
+        float age = e.tickCount - e.held + pt, born = age / 14f;
         if (born < 1f && dead == 0) { float u = born - 1f; float k = 1f + 2.7f * u * u * u + 1.7f * u * u; ps.scale(k, k, k); }
         float hy = Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot);
         Pose pose = Anim.compute(e, rig, mo, pt, age, Mth.clamp(hy, -75, 75), Mth.lerp(pt, e.xRotO, e.getXRot()));

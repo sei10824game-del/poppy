@@ -29,4 +29,18 @@ public class PoppyTests {
         }
         h.runAfterDelay(380, h::succeed);
     }
+
+    /** Miss Delight stands still while the player looks at her and closes in once they turn away. */
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "statue")
+    public static void missDelightFreezesWhenWatched(GameTestHelper h) {
+        for (int x = 0; x < 24; x++) for (int z = 0; z < 24; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        var m = Poppy.TYPES.get("miss_delight").get().create(h.getLevel()); var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(6, 1, 18)); m.moveTo(at); h.getLevel().addFreshEntity(m);
+        var p = h.makeMockPlayer(); p.moveTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(6, 1, 5)));
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, m.getEyePosition());
+        var from = new net.minecraft.world.phys.Vec3[1];
+        for (int i = 1; i < 140; i++) h.runAfterDelay(i, () -> m.setTarget(p));
+        h.runAfterDelay(20, () -> from[0] = m.position());
+        h.runAfterDelay(70, () -> { h.assertTrue(m.statue() && m.position().distanceTo(from[0]) < 0.1, "moved while watched"); p.setYHeadRot(p.getYHeadRot() + 180); });
+        h.runAfterDelay(130, () -> { h.assertTrue(!m.statue() && m.position().distanceTo(from[0]) > 2, "did not move once unwatched"); h.succeed(); });
+    }
 }
