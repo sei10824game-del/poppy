@@ -26,7 +26,7 @@ public class DevShot {
     @SubscribeEvent public void server(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount < (group < 0 ? 60 : 110)) return;
         if (group < 0) {
-            p.getAbilities().invulnerable = true; p.getAbilities().mayfly = true; p.onUpdateAbilities();
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR); // attacks must not shove the camera
             var lv = p.serverLevel(); lv.setDayTime(Long.getLong("poppy.time", 6000L)); lv.setWeatherParameters(6000, 0, false, false);
             for (int dx = -40; dx <= 40; dx++) for (int dz = -8; dz <= 40; dz++) lv.setBlock(new net.minecraft.core.BlockPos(dx, 220, dz), net.minecraft.world.level.block.Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 2);
             p.teleportTo(0.5, 221, 0.5); p.setYRot(0); p.setXRot((float) num("pitch", "3"));

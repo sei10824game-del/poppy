@@ -14,7 +14,7 @@ final class Canon3 {
         s("nightmare_prototype", "SLAM,WHIP,SHOOT:0xff2020:fire,CHARGE,SWIPE,SCREAM");
         s("mini_prototype", "SWIPE,POUNCE,BITE");
         s("mommy_long_legs", "WHIP,GRAB,SWIPE,SLAM,STOMP");
-        s("mama_long_legs", "SLAM,WHIP,STOMP,SWIPE,SUMMON:mini_mommy:2");
+        s("baby_long_legs", "WHIP:6,SWIPE,POUNCE,BITE"); // "half the stretching capabilities" of its parents
         s("nightmare_mommy", "WHIP,GRAB,SWIPE,SLAM,SCREAM");
         s("daddy_long_legs", "GRAB,WHIP,SWIPE,STOMP");
         s("mini_mommy", "SWIPE,WHIP,POUNCE");
@@ -81,7 +81,7 @@ final class Canon3 {
                 case SLAM -> d.atk(Atk.SLAM, dm * 1.5f, r + 1, 0, 120);
                 case STOMP -> d.atk(Atk.STOMP, dm * 1.3f, r + 1, 0, 100);
                 case GRAB -> d.atk(Atk.GRAB, dm, r, 0, 160, 50, "");
-                case WHIP -> d.atk(Atk.WHIP, dm * 1.1f, 12, 3, 120);
+                case WHIP -> d.atk(Atk.WHIP, dm * 1.1f, a.length > 1 ? Float.parseFloat(a[1]) : 12, 3, 120);
                 case CHARGE -> d.atk(Atk.CHARGE, dm * 1.3f, 14, 5, 200);
                 case SCREAM -> d.atk(Atk.SCREAM, dm * 0.4f, 9, 3, 260);
                 case GAS -> d.atk(Atk.GAS, dm * 0.3f, 8, 0, 240, 1, "");

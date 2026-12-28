@@ -195,7 +195,9 @@ final class Mesh {
         for (int i = 0; i < v.length; i += S) if (in.test(i)) {
             float y = (v[i + 1] - host.cy) / host.h * 2, a = (float) Math.toDegrees(Math.atan2((v[i] - host.cx) / host.w, -(v[i + 2] - host.cz) / host.d)), b = (float) Math.toDegrees(Math.asin(Mth.clamp(y, -1, 1))); int k = 0;
             while (k < n - 2 && a > g[k * 3 + 3]) k++; float t = Mth.clamp((a - g[k * 3]) / Math.max(1e-4f, g[k * 3 + 3] - g[k * 3]), 0, 1), up = Mth.lerp(t, g[k * 3 + 1], g[k * 3 + 4]), lo = Mth.lerp(t, g[k * 3 + 2], g[k * 3 + 5]);
-            com.poppy.mod.creature.Shapes.surf(host, a, up - b < b - lo ? up : lo, 0, o); System.arraycopy(o, 0, v, i, 6);
+            float near = Math.min(up - b, b - lo), ta = a, tb = up - b < b - lo ? up : lo, cos = Mth.cos(b * Mth.DEG_TO_RAD); // nearest point of the outline: above, below, or an upright end
+            for (int s = 0; s < g.length; s += g.length - 3) { float eb = Mth.clamp(b, g[s + 2], g[s + 1]), dist = (float) Math.hypot((a - g[s]) * cos, b - eb); if (dist < near) { near = dist; ta = g[s]; tb = eb; } }
+            com.poppy.mod.creature.Shapes.surf(host, ta, tb, 0, o); System.arraycopy(o, 0, v, i, 6);
         }
         return this;
     }
@@ -206,13 +208,13 @@ final class Mesh {
         java.util.function.IntPredicate back = q -> { float z = 0; for (int k = 0; k < 4; k++) z += v[q + k * S + 2] - p.cz; return ball && z > -1e-3f * p.d; };
         m.v = v.clone(); m.drop(back); if (ball) drop(back.negate()); else v = new float[0];
         for (int i = 0; i < m.v.length; i += S) {
-            float y = (m.v[i + 1] - p.cy) / p.h * 2, s = 1 - p.pear * y, x = (m.v[i] - p.cx) / p.w * 2 / s, z = (m.v[i + 2] - p.cz) / p.d * 2 / s, a = m.v[i + 6] / 0.6f, b = 1 - m.v[i + 7] / 0.6f;
+            float y = (m.v[i + 1] - p.cy) / p.h * 2, s = 1 - p.pear * y, x = (m.v[i] - p.cx) / p.w * 2 / s, z = (m.v[i + 2] - p.cz) / p.d * 2 / s, a = m.v[i + 6] / 0.6f, b = 1 - m.v[i + 7] / 0.6f, f = head ? Mth.clamp(-z * 2, 0, 1) : 1;
             if (ball && !head) { a = 0.5f + x * 0.5f; b = 0.5f + y * 0.5f; }
             if (head) {
                 if (x * x + z * z < 1e-5f) { int q = i - i % (4 * S), k = 0; x = z = 0; for (; k < 4; k++) { x += m.v[q + k * S] - p.cx; z += (m.v[q + k * S + 2] - p.cz); } } // at the pole every angle meets
                 a = 0.5f + (float) (Math.atan2(x, -z) / Math.PI); b = 0.5f + (float) (Math.asin(Mth.clamp(y, -1, 1)) / Math.PI);
             }
-            if (ball) { m.v[i + 8] = 0.65f + 0.35f * m.v[i + 8]; m.norm(i, m.v[i + 3], m.v[i + 4] + (head ? 0.22f : 0.6f), m.v[i + 5]); } // shadows are painted in; tip the normals up so faces catch the light
+            if (ball) { m.v[i + 8] = Mth.lerp(0.65f * f, m.v[i + 8], 1); m.norm(i, m.v[i + 3], m.v[i + 4] + (head ? 0.22f * f : 0.6f), m.v[i + 5]); } // shadows are painted in; tip the normals up so faces catch the light, less and less towards the plain back of the skull
             else if (p.art.startsWith("teeth")) { m.v[i + 8] = 0.7f + 0.3f * m.v[i + 8]; m.norm(i, m.v[i + 3], m.v[i + 4] + 0.5f, m.v[i + 5]); }
             m.v[i + 6] = r[0] + r[2] * Mth.clamp(a, 0, 1); m.v[i + 7] = r[1] + r[3] * Mth.clamp(b, 0, 1);
         }

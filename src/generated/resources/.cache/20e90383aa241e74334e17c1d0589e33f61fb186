@@ -1,6 +1,7 @@
-// 1.20.1	2026-11-24T06:56:09.582101129	Poppy resources
+// 1.20.1	2026-12-28T07:25:23.604635372	Poppy resources
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/allister_gator_spawn_egg.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/baba_chops_spawn_egg.json
+63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/baby_long_legs_spawn_egg.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/blanky_blankz_spawn_egg.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/bobby_bearhug_spawn_egg.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/boogie_bot_spawn_egg.json
@@ -31,7 +32,6 @@
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/lily_lovebraids_spawn_egg.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/loopsy_noodle_spawn_egg.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/maggie_mako_spawn_egg.json
-63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/mama_long_legs_spawn_egg.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/mini_boxy_boo_spawn_egg.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/mini_bubba_spawn_egg.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/mini_doey_spawn_egg.json
@@ -74,6 +74,7 @@
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/poppyplaytime/models/item/yarnaby_spawn_egg.json
 d77cb6547e5af29d13d24dd4cb7f5a9719a53497 data/poppyplaytime/forge/biome_modifier/spawn_allister_gator.json
 a635f7097ef9a7615fa0ce8717dcdcac8e43fd3f data/poppyplaytime/forge/biome_modifier/spawn_baba_chops.json
+c22fb87057b2b4b5a4a287411c57e07c33826525 data/poppyplaytime/forge/biome_modifier/spawn_baby_long_legs.json
 eb73e0182272bc256a5ba1ac56f6447269c817d9 data/poppyplaytime/forge/biome_modifier/spawn_blanky_blankz.json
 9e277c023f8b32ffd472ff12e13ca4f0cf9ce201 data/poppyplaytime/forge/biome_modifier/spawn_bobby_bearhug.json
 82106115de52fb25ab67380ea03c8043b7668756 data/poppyplaytime/forge/biome_modifier/spawn_boogie_bot.json

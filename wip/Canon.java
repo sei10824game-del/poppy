@@ -16,13 +16,13 @@ final class Canon {
             "glowby", 1.0f, "boogie_bot", 1.4f, "giant_boogie_bot", 3.0f, "cat_bee", 1.2f, "candy_cat", 1.0f, "lily_lovebraids", 1.8f, "poppy", 1.8f,
             "doey_the_doughman", 2.6f, "mini_doey", 1.2f, "mini_doughman", 1.2f, "yarnaby", 1.8f, "mini_yarnaby", 0.9f, "mini_huggy", 1.1f, "mini_huggies", 1.1f, "mini_kissy", 1.1f, "mini_plush", 0.9f,
             "mini_mommy", 1.4f, "mini_pj", 0.8f, "mini_boxy_boo", 0.9f, "mini_prototype", 1.6f, "mini_bubba", 0.9f, "boxy_boo", 1.8f, "nightmare_boxy_boo", 2.1f, "bunzo_bunny", 2.4f, "nightmare_bunzo", 2.8f, "miss_delight", 2.4f, "nightmare_miss_delight", 2.8f, "nightmare_mommy", 5.2f,
-            "huggy_wuggy", 4.9f, "kissy_missy", 5.0f, "nightmare_huggy", 5.4f, "nightmare_kissy_missy", 5.2f, "giant_kissy", 6.6f, "mommy_long_legs", 5.2f, "daddy_long_legs", 4.6f, "mama_long_legs", 6.6f,
+            "huggy_wuggy", 4.9f, "kissy_missy", 5.0f, "nightmare_huggy", 5.4f, "nightmare_kissy_missy", 5.2f, "giant_kissy", 6.6f, "mommy_long_legs", 5.2f, "daddy_long_legs", 4.6f, "baby_long_legs", 1.0f,
             "the_prototype", 7.0f, "nightmare_prototype", 7.6f, "catnap", 4.0f, "nightmare_catnap", 4.6f, "giant_bron", 6.0f, "bron", 3.4f, "pianosaurus", 4.6f, "giant_boogie_bot", 3.6f};
         for (int i = 0; i < t.length; i += 2) SIZE.put((String) t[i], (Float) t[i + 1]);
     }
 
     /** HP/damage by size tier, nightmare x1.4/x1.25, minis lighter; named bosses override. */
-    static final Map<String, double[]> BOSS = Map.of("the_prototype", new double[]{1200, 16}, "nightmare_prototype", new double[]{1000, 15}, "mama_long_legs", new double[]{800, 14},
+    static final Map<String, double[]> BOSS = Map.of("the_prototype", new double[]{1200, 16}, "nightmare_prototype", new double[]{1000, 15},
         "mommy_long_legs", new double[]{500, 12}, "nightmare_mommy", new double[]{650, 13}, "giant_bron", new double[]{420, 12}, "giant_kissy", new double[]{380, 11}, "pianosaurus", new double[]{300, 11}, "huggy_wuggy", new double[]{260, 10}, "catnap", new double[]{280, 10});
     static void balance(CreatureDef d) {
         double h = d.h; boolean nm = d.id.startsWith("nightmare_"), mini = d.id.startsWith("mini_");
@@ -31,11 +31,12 @@ final class Canon {
         double[] b = BOSS.get(d.id);
         if (b != null) { hp = b[0]; dmg = b[1]; }
         d.hp(Math.round(hp)).dmg(Math.round(dmg * 2) / 2.0);
-        if (d.id.equals("the_prototype") || d.id.equals("nightmare_prototype") || d.id.equals("mama_long_legs") || d.id.equals("mommy_long_legs")) d.boss();
+        if (d.id.equals("the_prototype") || d.id.equals("nightmare_prototype") || d.id.equals("mommy_long_legs")) d.boss();
         // gait character
         switch (d.id) {
             case "huggy_wuggy", "kissy_missy", "nightmare_huggy", "nightmare_kissy_missy", "giant_kissy" -> { d.gaitSpeed = 0.7f; d.gaitAmp = 1.35f; d.carry = 0.45f; d.waddle = 1.4f; d.hunch = 0.32f; }
-            case "mommy_long_legs", "mama_long_legs", "nightmare_mommy", "daddy_long_legs" -> { d.gaitSpeed = 1.25f; d.gaitAmp = 1.3f; d.crouch = 1; d.hunch = 1.1f; } // abdomen high at the back, chest level, head hanging in front
+            case "mommy_long_legs", "nightmare_mommy", "daddy_long_legs" -> { d.gaitSpeed = 1.25f; d.gaitAmp = 1.3f; d.crouch = 1; d.hunch = 1.1f; } // abdomen high at the back, chest level, head hanging in front
+            case "baby_long_legs" -> { d.waddle = 2.6f; d.spread = 0.6f; d.carry = 0.2f; } // toddles with its arms held out
             case "mini_mommy" -> { d.waddle = 1.8f; d.spread = 0.4f; }
             case "boxy_boo", "mini_boxy_boo", "nightmare_boxy_boo" -> { d.waddle = 2.2f; d.spread = 0.85f; d.carry = 0.6f; } // bounds along on springs, arms flung wide
             case "doey_the_doughman", "mini_doey", "mini_doughman" -> { d.gaitSpeed = 0.75f; d.waddle = 2.8f; d.spread = 0.35f; d.carry = 0.3f; } // heavy sideways waddle

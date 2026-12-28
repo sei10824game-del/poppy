@@ -83,8 +83,11 @@ public final class Anim {
             w = Mth.clamp(t / sp.wind(), 0, 1); st = Mth.clamp((t - sp.wind()) / sp.strike(), 0, 1); r = Mth.clamp((t - sp.wind() - sp.strike()) / sp.rec(), 0, 1);
             float[] fore = new float[rig.arms.size()];
             for (int i = 0; i < fore.length; i++) if (rig.arms.get(i).fore != null) fore[i] = p.g(rig.arms.get(i).fore)[0];
+            float hip = trunk == null ? 0 : p.g(trunk)[5]; p.unit = Math.min(1, d.h / 2.4f);
             if (sp.anim() != null) sp.anim().apply(p, e, w, st, r, age);
             else pose(p, sp.kind(), w, st, r, age, e);
+            if (trunk != null) { hip = p.g(trunk)[5] - hip; for (Rig.Leg l : rig.legs) if (!l.chain[0].p.name.equals(trunk)) { // the hips go with a lunging trunk, the feet stay where they stand
+                float[] a = p.g(l.name); float tilt = (float) Math.atan2(hip, l.len); a[5] += hip; a[0] += tilt; if (l.foot != null) p.g(l.foot)[0] -= tilt; } }
             // elbows the choreography left alone: cock during the windup, snap straight on the hit
             for (int i = 0; i < fore.length; i++) if (rig.arms.get(i).fore != null && rig.biped) { float[] a = p.g(rig.arms.get(i).fore); if (a[0] == fore[i]) a[0] += r > 0 ? 0.1f * (1 - r) : Mth.lerp(Pose.strike(st), 0.75f * Pose.wind(w), 0.08f); }
             if (w > 0.55f && st == 0 && trunk != null) { float q = (w - 0.55f) * 0.035f; p.add(trunk, Mth.sin(age * 2.9f) * q, 0, Mth.sin(age * 3.7f) * q); }

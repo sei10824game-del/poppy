@@ -10,6 +10,8 @@ public final class Pose {
     public final Map<String, float[]> m = new HashMap<>();
     /** Whole-model height offset (px) that keeps the supporting foot on the floor. */
     public float rootY;
+    /** Scale of the keyed offsets: they are written for a mob of 2.4 blocks, smaller ones step less far. */
+    public float unit = 1;
 
     public float[] g(String n) { return m.computeIfAbsent(n, k -> new float[]{0, 0, 0, 0, 0, 0, 1, 1, 1}); }
     public boolean has(String n) { return m.containsKey(n); }
@@ -26,7 +28,7 @@ public final class Pose {
     private void key(String n, int o, float[] A, float[] B, float w, float s, float r) {
         float[] a = g(n);
         float f = r > 0 ? 1 - ease(r) : wind(w), sk = strike(s);
-        for (int i = 0; i < 3; i++) { float tgt = Mth.lerp(sk, A[i], B[i]); a[o + i] = Mth.lerp(f, a[o + i], tgt); }
+        for (int i = 0; i < 3; i++) { float tgt = Mth.lerp(sk, A[i], B[i]) * (o == 3 ? unit : 1); a[o + i] = Mth.lerp(f, a[o + i], tgt); }
     }
     /** Anticipation: gets into the windup pose early, then keeps creeping into it. */
     static float wind(float x) { x = 1 - Mth.clamp(x, 0, 1); return 1 - x * x * (0.75f + 0.25f * x); }

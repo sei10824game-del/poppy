@@ -20,7 +20,7 @@ public final class Faces {
     static {
         look("~huggy_wuggy,~kissy_missy,~giant_kissy,~mini_huggy,~mini_huggies,~mini_kissy", "huggy", "flesh");
         look("~nightmare_huggy,~nightmare_kissy_missy", "-", "flesh");
-        look("!mommy_long_legs,mini_mommy<mommy_long_legs", "mommy", "void"); look("!mama_long_legs", "mama", "void"); look("!nightmare_mommy", "mad", "void"); look("!daddy_long_legs", "daddy", "void");
+        look("!mommy_long_legs,mini_mommy<mommy_long_legs", "mommy", "void"); look("!baby_long_legs", "baby", "void"); look("!nightmare_mommy", "mad", "void"); look("!daddy_long_legs", "daddy", "void");
         look("!catnap", "-", "void"); look("nightmare_catnap", "goggle", "-");
         look("~boxy_boo,~mini_boxy_boo", "button", "flesh"); look("~nightmare_boxy_boo", "hollow", "flesh");
         look("!bunzo_bunny", "button", "toy"); look("!nightmare_bunzo", "hollow", "toy");
@@ -68,7 +68,7 @@ public final class Faces {
             if (n.equals("grille")) p.art = "eye/grille";
             if (n.equals("hangEye")) p.art = "eye/worn";
             if (p.shape == Shapes.PATCH && !l[1].equals("-") && n.matches("grin|maw|mawA")) p.art = "mouth/" + l[1];
-            if (p.shape == Shapes.PATCH && n.equals("teeth") && d.id.matches(".*(mommy|mama).*|lily.*|.*pj.*")) p.art = "teeth/" + (d.id.contains("lily") ? "lily" : d.id.contains("pj") ? "pj" : "mommy");
+            if (p.shape == Shapes.PATCH && n.equals("teeth") && d.id.matches(".*mommy.*|lily.*|.*pj.*")) p.art = "teeth/" + (d.id.contains("lily") ? "lily" : d.id.contains("pj") ? "pj" : "mommy");
         }
         for (Part h : d.parts) if (h.art != null && h.art.startsWith("head")) { var ink = d.parts.stream().filter(p -> h.name.equals(p.parent) && p.name.matches(FLAT) && (p.shape == Shapes.PATCH || p.shape == Shapes.TUBE)).toList(); INK.putIfAbsent(h.art, ink); d.parts.removeAll(ink); break; }
         // the painting already holds iris, pupil, highlight and speaker grille

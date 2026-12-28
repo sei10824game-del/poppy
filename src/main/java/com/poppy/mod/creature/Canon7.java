@@ -61,7 +61,7 @@ final class Canon7 {
         "maggie_mako", "allister_gator", "poe", "rabie_baby", "simon_smoke", "icky_licky", "baba_chops", "touille",
         "blanky_blankz", "doodle_bones", "goober_gutz", "loopsy_noodle", "boogie_bot", "giant_boogie_bot", "bunzo_bunny", "nightmare_bunzo", "miss_delight", "nightmare_miss_delight", "lily_lovebraids", "poppy");
     static final java.util.Set<String> HUGGYS = java.util.Set.of("kissy_missy", "nightmare_kissy_missy", "giant_kissy", "mini_kissy", "mini_huggy", "mini_huggies", "mini_plush", "nightmare_huggy");
-    static final java.util.Set<String> LONGS = java.util.Set.of("mama_long_legs", "nightmare_mommy", "mini_mommy", "daddy_long_legs");
+    static final java.util.Set<String> LONGS = java.util.Set.of("nightmare_mommy", "mini_mommy", "daddy_long_legs");
 
     static final Map<Atk, AnimHook> DOEY = Map.of(
         Atk.SWIPE, (p, e, w, s, r, a) -> { r(p, "armR", -0.6f, -0.5f, 1.2f, 1.5f, 0.7f, -0.2f, w, s, r); p.scl("armR", 1, 1, 1, 1, 1.7f, 1, w, s, r); r(p, "body", 0, -0.4f, 0, 0, 0.5f, 0, w, s, r); r(p, "head", 0, 0.3f, 0, 0, -0.3f, 0, w, s, r); },
@@ -69,6 +69,14 @@ final class Canon7 {
         Atk.GRAB, (p, e, w, s, r, a) -> { pr(p, "arm", -0.3f, 0, 1.2f, 1.4f, 0, -0.4f, w, s, r); p.scl("armR", 1, 1, 1, 1, 1.9f, 1, w, s, r); p.scl("armL", 1, 1, 1, 1, 1.9f, 1, w, s, r); r(p, "body", 0.2f, 0, 0, -0.35f, 0, 0, w, s, r); },
         Atk.SLAM, (p, e, w, s, r, a) -> { pr(p, "arm", 2.7f, 0, 0.2f, 0.1f, 0, 0.1f, w, s, r); p.scl("armR", 1, 1, 1, 1, 1.8f, 1, w, s, r); p.scl("armL", 1, 1, 1, 1, 1.8f, 1, w, s, r); r(p, "body", -0.2f, 0, 0, 0.4f, 0, 0, w, s, r); },
         Atk.POUNCE, (p, e, w, s, r, a) -> { p.scl("body", 1, 0.8f, 1, 1, 1.15f, 1, w, s, r); r(p, "body", 0.4f, 0, 0, -0.4f, 0, 0, w, s, r); pr(p, "arm", -0.5f, 0, 0.4f, 1.7f, 0, 0.1f, w, s, r); });
+
+    /** Baby Long Legs: rubber arms that shoot out while the gloves keep their shape, and a whole-body chomp. */
+    static void reach(Pose p, String side, float len, float w, float s, float r) { p.scl("arm" + side, 1, 0.85f, 1, 1, len, 1, w, s, r); p.scl("hand" + side, 1, 1, 1, 1, 1 / len, 1, w, s, r); p.scl("cuff" + side, 1, 1, 1, 1, 1 / len, 1, w, s, r); r(p, "fore" + side, 0.7f, 0, 0, 0, 0, 0, w, s, r); }
+    static final Map<Atk, AnimHook> BABY = Map.of(
+        Atk.WHIP, (p, e, w, s, r, a) -> { pr(p, "arm", -0.7f, 0, 0.5f, 1.8f, 0, -0.05f, w, s, r); reach(p, "R", 3.4f, w, s, r); reach(p, "L", 3.4f, w, s, r); r(p, "body", 0.2f, 0, 0, -0.2f, 0, 0, w, s, r); r(p, "head", 0.15f, 0, 0, 0.1f, 0, 0, w, s, r); },
+        Atk.SWIPE, (p, e, w, s, r, a) -> { r(p, "armR", -0.4f, -0.5f, 1.3f, 1.5f, 0.6f, -0.2f, w, s, r); reach(p, "R", 1.9f, w, s, r); r(p, "armL", 0.2f, 0, -0.9f, -0.3f, 0, -0.7f, w, s, r); r(p, "body", 0, -0.4f, 0, 0, 0.5f, 0, w, s, r); r(p, "head", 0, 0.3f, 0, 0, -0.3f, 0, w, s, r); },
+        Atk.POUNCE, (p, e, w, s, r, a) -> { p.scl("body", 1.08f, 0.85f, 1.08f, 0.96f, 1.1f, 0.96f, w, s, r); r(p, "body", 0.3f, 0, 0, -0.45f, 0, 0, w, s, r); pr(p, "arm", -0.5f, 0, 0.6f, 1.9f, 0, 0.3f, w, s, r); pr(p, "leg", 0.2f, 0, 0, -0.6f, 0, 0.15f, w, s, r); r(p, "head", 0.1f, 0, 0, 0.35f, 0, 0, w, s, r); },
+        Atk.BITE, (p, e, w, s, r, a) -> { r(p, "body", 0.2f, 0, 0, -0.45f, 0, 0, w, s, r); r(p, "head", 0.3f, 0, 0, -0.15f, 0, 0, w, s, r); p.scl("head", 0.97f, 1.06f, 0.97f, 1.06f, 0.92f, 1.06f, w, s, r); p.pos("body", 0, 0, 2, 0, 0, -4, w, s, r); pr(p, "arm", -0.5f, 0, 0.8f, 0.9f, 0, 0.5f, w, s, r); });
 
     static final Map<Atk, AnimHook> PJ = Map.of(
         Atk.BITE, (p, e, w, s, r, a) -> { r(p, "head", -0.4f, 0, 0, 0.5f, 0, 0, w, s, r); r(p, "jaw", 0, 0, 0, 0.5f, 0, 0, w, s, r); r(p, "seg0", 0.1f, 0, 0, -0.1f, 0, 0, w, s, r); },
@@ -85,6 +93,7 @@ final class Canon7 {
     static Map<Atk, AnimHook> mapFor(String id) {
         if (A.containsKey(id)) return A.get(id);
         if (id.equals("doey_the_doughman") || id.equals("mini_doey") || id.equals("mini_doughman")) return DOEY;
+        if (id.equals("baby_long_legs")) return BABY;
         if (id.equals("pj_pug_a_pillar") || id.equals("mini_pj") || id.equals("nightmare_pj")) return PJ;
         if (id.equals("candy_cat")) return CANDY;
         if (id.equals("cat_bee") || id.equals("glowby") || id.equals("bubby_chumz") || id.equals("harley_sawyer")) return TOY;

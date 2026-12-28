@@ -56,6 +56,31 @@ final class SculptStars {
         return s;
     }
 
+    /** Six rounded petals round an ankle or wrist, opening upwards. */
+    static float[] frill(float R) {
+        float[][] t = new float[6][];
+        for (int i = 0; i < 6; i++) { float x = (float) Math.cos(i * PI / 3 + 0.3f), z = (float) Math.sin(i * PI / 3 + 0.3f); t[i] = t(x * R * 0.5f, -0.4f, z * R * 0.5f, R * 0.4f, x * R, 0.5f, z * R, R * 0.46f, x * R * 1.4f, R * 0.75f, z * R * 1.4f, R * 0.3f); }
+        return join(t);
+    }
+    /** Baby Long Legs: a head as big as the rest of him, one tooth, one curl, a diaper. */
+    static S baby(S s) {
+        int y = 0xe8c040, blue = 0x35aed2, white = 0xece8e0; float[] ring = new float[52];
+        for (int i = 0; i <= 12; i++) { ring[i * 4] = (float) Math.cos(i * PI / 6) * 5.5f; ring[i * 4 + 1] = (float) Math.sin(i * PI / 6) * 5.5f; ring[i * 4 + 3] = 0.8f; }
+        return s.m(S.PLASTIC).ball("body", null, 0, 47, 0, 12, 8.8f, 10.4f, y).skin("diaper", "body", white, -180, 10, -89, -90, 10, -89, 0, 10, -89, 90, 10, -89, 180, 10, -89).cord("waist", "body", 0x6a5434, 0.2f, -180, 10, -120, 10, -60, 10, 0, 10, 60, 10, 120, 10, 180, 10)
+            .tube("arm#", "body", 10.4f, 4.6f, 0, y, 0, 0, 0, 1.5f, 2.2f, -4, 0, 1.4f, 3, -14, -0.4f, 1.4f).rot(0, 0, 0.12f)
+            .tube("fore#", "arm#", 3, -14, -0.4f, y, 0, 0, 0, 1.4f, 0.3f, -7, -0.3f, 1.35f, 0, -13, -0.4f, 1.5f).tube("cuff#", "fore#", 0, -12.6f, -0.4f, white, frill(2.5f))
+            .ball("hand#", "fore#", 0, -13, -0.4f, 2.9f, 3f, 2.3f, 0, -2.4f, -0.2f, blue)
+            .tube("finger#", "hand#", 0, -2.4f, -0.2f, blue, join(t(-1.6f, -1, -0.2f, 1.3f, -2.4f, -4.4f, -0.8f, 1.35f, -2.2f, -6.8f, -2, 1.15f), t(0.2f, -1.4f, -0.2f, 1.3f, 0.4f, -5.2f, -0.9f, 1.4f, 0.4f, -7.8f, -2.2f, 1.2f), t(1.8f, -0.8f, -0.2f, 1.3f, 3, -4, -0.8f, 1.35f, 3.2f, -6.2f, -1.9f, 1.15f), t(-1.6f, 0.4f, -0.6f, 1.3f, -4, -0.8f, -1.6f, 1.4f, -5, -2.8f, -2.4f, 1.15f)))
+            .tube("leg#", null, 5, 41, 0, y, 0, 1, 0, 2.2f, 0.6f, -8, -0.5f, 2.1f, 0.8f, -17, -0.3f, 2.1f).walk(0.42f, 0)
+            .tube("shin#", "leg#", 0.8f, -17, -0.3f, y, 0, 0, 0, 2.1f, 0.2f, -8, 0.3f, 2.1f, 0, -17.4f, 0.4f, 2.3f).tube("sock#", "shin#", 0, -16.4f, 0.4f, white, frill(3.2f))
+            .tube("foot#", "shin#", 0, -17.4f, 0.4f, blue, 0, -0.4f, 0.6f, 2.2f, 0, -3.2f, 1.6f, 3f, 0, -3.1f, -2.4f, 3.1f, 0, -2.6f, -6.4f, 3.8f, 0, -3, -8.4f, 3.2f).rot(0, -0.25f, 0).ball("sole#", "foot#", 0, -5.9f, -3.6f, 3.3f, 0.7f, 6.4f, white).det()
+            .ball("head", "body", 0, 7.6f, 0, 14.2f, 13.6f, 13.4f, 0, 15, 0, y)
+            .ball("eyeW#", "head", 0, 0, 0, 5.5f, 5.5f, 3f, 0xf08c1e).on(27, 9, -0.9f).tube("eyeRing#", "eyeW#", 0, 0, 0, white, ring)
+            .skin("grin", "head", 0x120a10, -21, -20, -34, -18, -12, -47, -10, -13.5f, -54, 0, -16, -57, 10, -13.5f, -54, 18, -12, -47, 21, -20, -34).bowl(5).cord("lips", "head", 0x8a6820, 0.24f, -21.5f, -20, -18, -12, -10, -13.2f, 0, -15.6f, 10, -13.2f, 18, -12, 21.5f, -20, 21.5f, -34, 18.5f, -47, 10, -54.5f, 0, -57.4f, -10, -54.5f, -18.5f, -47, -21.5f, -34, -21.5f, -20)
+            .box("tooth", "head", 0, 0, 0, 3.1f, 2.7f, 1.4f, 0, -1, 1, 0xffffff).on(0, -16, 0)
+            .tube("hairCurl", "head", 0, 27.8f, 0, blue, 0, 0, 0, 1.4f, -0.9f, 2.6f, 0, 1.2f, 1.8f, 4.2f, 0.2f, 1.2f, 4.7f, 6.4f, 0.4f, 1.3f, 6.1f, 9.6f, 0.4f, 1.4f, 4.7f, 12.6f, 0.2f, 1.5f, 1.3f, 14, 0, 1.6f, -2.5f, 13.4f, -0.2f, 1.65f, -4.8f, 10.7f, -0.4f, 1.8f, -4.1f, 7.6f, -0.6f, 2, -1.3f, 7, -0.8f, 2.4f, -0.2f, 8.8f, -0.8f, 2.3f);
+    }
+
     /** CatNap: a starved, towering cat on all fours. */
     static S catnap(S s, int fur) {
         int paw = Canon.shade(fur, 1.12f), claw = 0xcfc6cc;
@@ -331,7 +356,7 @@ final class SculptStars {
     static {
         c("mommy_long_legs", 103, s -> longLegs(s, 0xf07ba4, 0xdc3a66, 0xe04a6c, 0xd0303f, 0x5cc4cc, 0xea6a96, 0xc8285a, 0x5cc83a, false, false, false));
         c("mini_mommy", 97, s -> longLegs(s, 0xf07ba4, 0xdc3a66, 0xe04a6c, 0xd0303f, 0x5cc4cc, 0xea6a96, 0xc8285a, 0x5cc83a, false, true, false));
-        c("mama_long_legs", 103, s -> longLegs(s, 0xb84a8a, 0x8a2468, 0xa03072, 0x6a1c4a, 0xe8c04a, 0xd06aa2, 0x7a1c58, 0xe8b02c, false, false, false));
+        c("baby_long_legs", 100, s -> baby(s));
         c("nightmare_mommy", 103, s -> longLegs(s, 0xd8688f, 0xa82448, 0xa82440, 0xa02434, 0x4aa8b4, 0xc84a78, 0x9c1c44, 0xaeb8a0, false, false, true));
         c("daddy_long_legs", 108, s -> longLegs(s, 0x3a9ad8, 0x2c2fa8, 0xd8c83a, 0x6a5418, 0x2c2f8a, 0x4ab0dc, 0x2b3bc4, 0x2a2a30, true, false, false));
         c("catnap", 88, s -> catnap(s, 0x4c2c7c)); c("nightmare_catnap", 88, s -> nightCatnap(s));

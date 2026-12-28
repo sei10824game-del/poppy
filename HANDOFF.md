@@ -18,7 +18,7 @@ git clone https://github.com/sei10824game-del/poppy && cd poppy && git checkout 
 ## 未完・要確認
 1. 動きの参考: 公式の動画 GIF が Wiki に 45 本以上ある(`api.php?action=query&list=allimages&aiprop=url&aimime=image/gif` で検索、`static.wikia.nocookie.net` から取得可)。これを見て追跡の姿勢を調整済み(`Canon.balance()` の `waddle/spread/sweep/carry/crouch/hunch`)。YouTube 本体は引き続きクラウドから取得不可なので、長い戦闘場面の動きは未照合。
 2. ゲーム内プレイ未確認: 体力/攻撃力、ドロップ量、揺れの振れ幅、出現演出、夜限定スポーン。
-3. 原作に存在しないもの(創作): `mama_long_legs`(原作の家族は Mommy / Daddy / Baby の 3 人)、`mini_prototype`、`mini_doughman`。ナイトメア形態が原作にあるのは Huggy と CatNap だけで、他の `nightmare_*` は原作の「怒り」「破損」「Ruined」の画像を基にし、目は原作に合わせて黒い空洞か白い点にしている。
+3. 原作に存在しないもの(創作): `mini_prototype`、`mini_doughman`。ナイトメア形態が原作にあるのは Huggy と CatNap だけで、他の `nightmare_*` は原作の「怒り」「破損」「Ruined」の画像を基にし、目は原作に合わせて黒い空洞か白い点にしている。
 4. 重いキャラ(Yarnaby、Prototype、Miss Delight)は至近距離で 1 体あたり描画 約 2ms (クラウドの CPU で計測)。実機で重ければ `Rig.CAP` を下げる。
 5. 原作の声は未収録(バニラ音の流用)。音声ファイルがあれば `PoppyMob` の getAmbient/Hurt/Death を差し替え。
 

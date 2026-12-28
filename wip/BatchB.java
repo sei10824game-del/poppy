@@ -30,7 +30,7 @@ public final class BatchB {
         List<CreatureDef> l = new ArrayList<>();
         l.add(coilWidow());
         l.add(coilHatchling());
-        l.add(coilPatriarch());
+        l.add(babyLongLegs());
         l.add(bolsterpede());
         l.add(crankCrate());
         l.add(brickrex());
@@ -100,19 +100,6 @@ public final class BatchB {
             Vec3 look = Fx.flat(m);
             if (t == hit(s)) { m.playSound(SoundEvents.PHANTOM_FLAP, 2f, 0.7f); for (LivingEntity e : Fx.arc(m, s.reach(), 0.35)) { Fx.hit(m, e, s.dmg(), 0.4f, look); e.addEffect(new MobEffectInstance(eff, dur, 0)); } }
             if (t >= hit(s) && t < hit(s) + s.strike()) { Vec3 o = m.getEyePosition().add(look.scale(1.0 + (t - hit(s)) * 0.4)); lv.sendParticles(puff, o.x, o.y - 0.3, o.z, 8, 0.6, 0.4, 0.6, 0.02); }
-        };
-    }
-
-    /** Strike the ground under the target from range (stilt/spike from below). */
-    static AttackSpec.Custom skewer(ParticleOptions puff) {
-        return (m, s, t) -> {
-            if (!(m.level() instanceof ServerLevel lv) || m.getTarget() == null) return;
-            Vec3 c = m.getTarget().position();
-            if (t < hit(s) && t % 3 == 0) lv.sendParticles(ParticleTypes.CRIT, c.x, c.y + 0.1, c.z, 6, 0.6, 0, 0.6, 0.02);
-            if (t != hit(s)) return;
-            m.playSound(SoundEvents.TRIDENT_HIT_GROUND, 2f, 0.5f);
-            for (LivingEntity e : Fx.foes(m, c, 1.8)) { Fx.hit(m, e, s.dmg(), 0, Vec3.ZERO); e.setDeltaMovement(e.getDeltaMovement().add(0, 0.9, 0)); e.hurtMarked = true; }
-            for (int i = 0; i < 10; i++) lv.sendParticles(puff, c.x, c.y + i * 0.3, c.z, 3, 0.15, 0.1, 0.15, 0.01);
         };
     }
 
@@ -194,37 +181,9 @@ public final class BatchB {
                 });
     }
 
-    // ================================================================= 3. COIL PATRIARCH (giant boss) – stilt-legged tin gentleman
-    static CreatureDef coilPatriarch() {
-        int brass = 0xc9a24a, navy = 0x23305e;
-        CreatureDef d = CreatureDef.of("mama_long_legs", "Mama Long Legs", "ママ・ロングレッグス").size(2.4f, 7.2f).hp(950).dmg(15).speed(0.3).kbRes(1.0).armor(10).egg(navy, brass).boss();
-        return d
-                .atk(Atk.STOMP, 15, 5f, 0, 50).anim((p, e, w, s, r, a) -> { // lift a whole stilt leg high and drive it down
-                    p.rot("legR", 1.6f, 0, -0.2f, -0.05f, 0, 0, w, s, r); p.rot("legL", -0.2f, 0, 0.05f, 0.15f, 0, 0, w, s, r);
-                    p.rot("body", 0.2f, 0.2f, 0.12f, -0.3f, 0, -0.05f, w, s, r); p.pos("body", 0, 2, 2, 0, -5, -3, w, s, r);
-                    p.rot("armL", 0.4f, 0, -0.9f, 0.2f, 0, -0.3f, w, s, r); p.rot("armR", 0.6f, 0, 0.8f, 0.1f, 0, 0.3f, w, s, r);
-                    p.rot("head", 0.3f, 0, 0, -0.35f, 0, 0, w, s, r);
-                })
-                .atk(Atk.SLAM, 16, 5.5f, 0, 90).anim((p, e, w, s, r, a) -> { // two-handed cane smash
-                    p.rot("armR", 3.0f, 0, -0.3f, 0.7f, 0, 0.2f, w, s, r); p.rot("armL", 3.0f, 0, 0.3f, 0.7f, 0, -0.2f, w, s, r);
-                    p.rot("body", 0.4f, 0, 0, -0.7f, 0, 0, w, s, r); p.pos("body", 0, 3, 4, 0, -8, -8, w, s, r);
-                    p.rot("head", 0.4f, 0, 0, -0.4f, 0, 0, w, s, r); p.rot("jaw", 0, 0, 0, -0.7f, 0, 0, w, s, r);
-                    p.rot("legL", -0.2f, 0, 0, 0.3f, 0, 0, w, s, r); p.rot("legR", 0.1f, 0, 0, -0.4f, 0, 0, w, s, r);
-                })
-                .custom(14, 16f, 5f, 110, 22, 4, 16, skewer(ParticleTypes.CRIT), (p, e, w, s, r, a) -> { // Stilt Skewer: rear back, spike erupts under the target
-                    p.rot("legR", 0.3f, 0, 0, -0.6f, 0, 0, w, s, r); p.pos("legR", 0, 6, 0, 0, -10, 0, w, s, r);
-                    p.rot("body", 0.3f, 0, 0, -0.2f, 0, 0, w, s, r); p.rot("armR", 2.2f, 0, 0.4f, 1.0f, 0, 0, w, s, r); p.rot("head", 0.4f, 0, 0, -0.5f, 0, 0, w, s, r);
-                    if (w < 1) p.add("body", 0, 0, Mth.sin(a * 2f) * 0.03f * w);
-                })
-                .atk(Atk.SUMMON, 0, 18f, 4f, 360, 3, "mini_mommy").anim((p, e, w, s, r, a) -> { // wind his own key, spring the brood loose
-                    p.rot("keyBow", 0, 0, 0, 0, 0, 9f, w, s, r); p.rot("armR", 2.2f, -0.8f, -0.6f, 0.4f, 0, 1.2f, w, s, r); p.rot("armL", 0.2f, 0, -1.1f, 0.4f, 0, -1.2f, w, s, r);
-                    p.rot("head", -0.3f, 0, 0, 0.5f, 0, 0, w, s, r); p.rot("jaw", 0, 0, 0, -0.9f, 0, 0, w, s, r);
-                })
-                .atk(Atk.CHARGE, 13, 16f, 6f, 220).anim((p, e, w, s, r, a) -> { // hat-first ram on clattering stilts
-                    p.rot("body", -0.2f, 0, 0, -0.7f, 0, 0, w, s, r); p.rot("head", 0.2f, 0, 0, 0.4f, 0, 0, w, s, r);
-                    p.rot("armR", -0.6f, 0, 0.3f, -1.2f, 0, 0.2f, w, s, r); p.rot("armL", -0.6f, 0, -0.3f, -1.2f, 0, -0.2f, w, s, r);
-                    if (s > 0 && r <= 0) { float q = Mth.sin(a * 1.1f) * 0.7f; p.g("legR")[0] = q; p.g("legL")[0] = -q; }
-                });
+    // ================================================================= 3. BABY LONG LEGS – the family's stretchy toddler (attacks: Canon3)
+    static CreatureDef babyLongLegs() {
+        return CreatureDef.of("baby_long_legs", "Baby Long Legs", "ベイビー・ロングレッグス").size(0.6f, 1.0f).speed(0.3).kbRes(0.1).egg(0xe8c040, 0x35aed2).spawn(1);
     }
 
     // ================================================================= 4. BOLSTERPEDE (boss) – crawler stitched from striped bolster pillows

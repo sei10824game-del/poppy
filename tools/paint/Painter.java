@@ -148,14 +148,14 @@ final class Painter {
         if (critter) critter(ruin);
         else switch (id) {
             case "poppy" -> poppy(); case "lily_lovebraids" -> lily(); case "miss_delight", "nightmare_miss_delight" -> delight(ruin);
-            case "mommy_long_legs", "mama_long_legs" -> rubber(false); case "nightmare_mommy" -> rubber(true); case "daddy_long_legs" -> daddy();
+            case "mommy_long_legs" -> rubber(false); case "baby_long_legs" -> baby(); case "nightmare_mommy" -> rubber(true); case "daddy_long_legs" -> daddy();
             case "catnap" -> catnap(); case "nightmare_catnap" -> bone(); case "bunzo_bunny", "nightmare_bunzo" -> bunzo(ruin);
             case "doey_the_doughman", "mini_doughman" -> dough(); case "yarnaby" -> yarnaby(); case "the_prototype" -> skull();
             case "bron", "candy_cat" -> toy(); case "pianosaurus" -> piano(); case "cat_bee" -> catbee();
             default -> plush();
         }
         // meet the plain material at the seam
-        float[] keep = new float[w * h], art = c.clone(); base(); for (int x = 0; x < w; x++) { double a = Math.abs(x0 + (x1 - x0) * (x + 0.5) / w); float f = (float) Math.max(0, Math.min(1, (90 - a) / 9)); for (int y = 0; y < h; y++) for (int e = 0; e < 3; e++) { int i = (y * w + x) * 3 + e; c[i] += (art[i] - c[i]) * f; } }
+        float[] keep = new float[w * h], art = c.clone(); base(); for (int x = 0; x < w; x++) { double a = Math.abs(x0 + (x1 - x0) * (x + 0.5) / w); float f = (float) Math.max(0, Math.min(1, (90 - a) / 18)); for (int y = 0; y < h; y++) for (int e = 0; e < 3; e++) { int i = (y * w + x) * 3 + e; c[i] += (art[i] - c[i]) * f; } }
     }
     static double[] top(Part p) { int n = p.geo.length / 3; double[] t = new double[n * 2]; for (int i = 0; i < n; i++) { t[i * 2] = p.geo[i * 3]; t[i * 2 + 1] = p.geo[i * 3 + 1]; } return t; }
     static int mix(int a, int b, double t) { int o = 0; for (int e = 0; e < 3; e++) o = o << 8 | (int) (255 * (ch(a, e) + (ch(b, e) - ch(a, e)) * t)); return o; }
@@ -210,6 +210,10 @@ final class Painter {
         fold(0.55, 1.1, 48, -8, 53, 0, 52, 9); fold(0.4, 0.8, 8, -3, 20, -7, 33, -4); fold(0.35, 0.8, 11, 27, 22, 31, 36, 28); glow(s, 0.6, 2.4, 0, -51, 13, 2.4); glow(s, 0.45, 1.8, 0, -3, 4.5, 2);
         light(0xffffff, 0.2, mask(5, g -> { g.fill(ell(40, -4, 7, 4)); g.fill(ell(-40, -4, 7, 4)); g.fill(ell(0, -58, 12, 3)); })); glaze(s, 0.22, cut(noise(1 / 18.0, 1 / 14.0, 4, 8), 0.5, 0.8));
         if (mad) { grime(0x6a3a4a, 0.8, 17); drips(0x2a0c18, 0.85, 14, 34, -2, 8, 34, 1.2); drips(0x2a0c18, 0.85, -34, -14, -2, 8, 34, 1.2); scratch(26, 14, 0x5a1430, 0.7); crack(0x4a0c24, 0.6, 46, 34, 1.8, 28); crack(0x4a0c24, 0.6, -40, -26, -2, 24); }
+    }
+    void baby() {
+        int s = shade(head.color, 0.6); form(0.6); contact(0.7); pair(s, 0.7, 4, 27, 9, 28, 27); pair(0xf08a50, 0.5, 6, 50, -20, 11, 9); fold(0.5, 1, 20, -8, 24, -12, 26, -18); glow(s, 0.4, 2, 0, -63, 9, 2);
+        light(0xffffff, 0.25, mask(6, g -> { g.fill(ell(30, 52, 16, 7)); g.fill(ell(-30, 52, 16, 7)); })); glaze(0xc08434, 0.2, cut(noise(1 / 9.0, 1 / 40.0, 3, 8), 0.45, 0.85)); scratch(22, 9, s, 0.3);
     }
     void daddy() { int s = shade(head.color, 0.5); form(0.7); contact(0.65); pair(s, 0.8, 4, 25, 21, 24, 24); fold(0.5, 1, 8, 6, 20, -1, 34, 0, 44, 8); fold(0.45, 1, 34, -14, 41, -8, 44, 0); fold(0.4, 1, 48, 30, 56, 26, 62, 28); fold(0.4, 1, 48, 22, 56, 20, 62, 20); glow(s, 0.6, 2.5, 0, -46, 13, 2.6); grime(0x8898a8, 0.45, 9); specks(s, 0.5, 40, 0.5, 0, -40, 34, 16); }
     void catnap() {
@@ -272,7 +276,7 @@ final class Painter {
                 light(0xa85a20, 0.85, and(mask(0.14, g -> g.fill(ell(0, -0.3, 0.5, 0.36))), mask(0.02, g -> g.fill(ell(0, 0, 0.78, 0.78))))); over(0x080404, 0.85, mask(0.1, g -> g.fill(ell(0, 0.1, 0.42, 0.42)))); wet(1); }
             case "poppy" -> { sclera(0xf6ece6, 0xd89a94, 10); iris(0x9ad4f2, 0x3f8fd0, 0x1c3f78, 0.56, 0.2, false); wet(1); }
             case "mommy" -> { sclera(0xf8f6f2, 0xc8a0b0, 0); iris(0xa8f078, 0x4cbc2c, 0x1a5a18, 0.66, 0.3, true); wet(1); }
-            case "mama" -> { sclera(0xf4ecdc, 0xb090a0, 6); iris(0xffd860, 0xd8901c, 0x5a2c0c, 0.66, 0.28, true); wet(1); }
+            case "baby" -> { fill(0xf08c1e); light(0xffc060, 0.7, mask(0.2, g -> g.fill(ell(0, -0.45, 0.6, 0.34)))); glaze(0x8a3c08, 0.6, mask(0.1, g -> { g.setStroke(new BasicStroke(0.12f)); g.draw(ell(0, 0, 0.97, 0.97)); })); over(0x0c0a10, 1, mask(0.012, g -> g.fill(ell(0, 0, 0.44, 0.46)))); wet(0.6); light(0xffffff, 0.95, mask(0.012, g -> { g.fill(ell(0.2, 0.3, 0.2, 0.2)); g.fill(ell(-0.26, -0.28, 0.11, 0.11)); })); }
             case "mad" -> { sclera(0xece4dc, 0x9a5a68, 26); iris(0xc8d0b4, 0x8a9a7a, 0x3a4634, 0.72, 0.5, true); over(0x4a4a50, 0.35, mask(0.05, g -> g.fill(ell(0, -0.1, 0.36, 0.3)))); wet(0.8); }
             case "daddy" -> { sclera(0xe8e4d8, 0x5a6a78, 4); over(0x0a0a0e, 1, mask(0.012, g -> g.fill(ell(0, 0, 0.86, 0.86)))); light(0x5a6480, 0.5, mask(0.05, g -> { g.setStroke(new BasicStroke(0.06f)); g.draw(ell(0, 0, 0.74, 0.74)); })); over(0x4a4c56, 0.9, mask(0.02, g -> g.fill(ell(0, 0.04, 0.26, 0.26)))); wet(1); }
             case "delight" -> { sclera(0xe6dcc4, 0x7a3a34, 22); iris(0x54402e, 0x241a14, 0x0a0606, 0.76, 0.44, false); wet(1); }
